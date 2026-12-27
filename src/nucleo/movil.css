@@ -1,0 +1,38 @@
+dialog#visor{display:none}
+@media(max-width:700px){
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+header:not(.cab){position:static;padding:14px 14px 10px;gap:8px;border:0}
+header h1{font-size:30px;margin:0}
+header:not(.cab)>button,header>.btn{padding:8px 12px;font-size:13px;border-radius:999px}
+#exportar,#importar,#guardado{display:none}
+#nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:15;display:flex;justify-content:space-around;gap:4px;margin:0;padding:6px;border:1px solid var(--linea);border-radius:999px;background:#18252aee;backdrop-filter:blur(12px);box-shadow:0 8px 24px #0008}
+#nav a{flex:1;text-align:center;padding:10px 0;border-radius:999px}
+#filtros{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;padding:10px 12px;background:var(--tinta)}
+#filtros #q{flex:1 1 0;min-width:0;border-radius:999px;padding:10px 16px;font-size:16px}
+#btnF{border-radius:999px;padding:10px 16px}
+#filtros:not(.abierto)>:not(#q):not(#btnF){display:none}
+#filtros.abierto{max-height:70vh;overflow:auto}
+#filtros.abierto>:not(#q):not(#btnF):not(#orden){flex:1 1 140px}
+#grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding:10px!important}
+#grid .info{display:none}
+#grid .poster{border-radius:10px;overflow:hidden}
+#grid .card:active{transform:scale(.96)}
+dialog:not(#dNube){width:100%;max-width:100%;max-height:90dvh;margin:auto 0 0;border-radius:20px 20px 0 0;overscroll-behavior:contain}
+dialog input,dialog textarea,dialog select{font-size:16px}
+.cab{padding:28px 16px 14px}
+.cab h1{font-size:34px}
+.tarjetas{grid-template-columns:1fr;gap:14px;padding:8px 14px 30px}
+.tarjeta{padding:16px;gap:12px}
+.tarjeta .desc,.tarjeta .ir{display:none}
+dialog#visor[open]{display:block;padding:0 20px calc(20px + env(safe-area-inset-bottom));text-align:center;animation:subir .25s ease}
+#visor img{display:block;max-width:62%;max-height:42dvh;margin:22px auto 16px;border-radius:12px;box-shadow:0 16px 40px #000a}
+#visor h2{margin:0;font:700 26px/1.15 Newsreader,Georgia,serif}
+#visor p{margin:6px 0;color:var(--apagado)}
+#visor .nota{color:#e8b04a;font-size:28px;font-weight:700}
+#visor .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0}
+#visor .chips span{padding:4px 11px;border:1px solid var(--linea);border-radius:999px;font-size:12px}
+#visor .acciones{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 0;background:var(--tinta)}
+#visor button{flex:1;padding:13px;border-radius:999px}
+}
+@keyframes subir{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){dialog#visor[open]{animation:none}}
