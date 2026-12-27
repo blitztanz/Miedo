@@ -9,6 +9,9 @@
   }
   if (typeof abrirEditor !== 'function') return;
 
+  // En el celular, cada página es una cuadrícula de 3 x 10
+  if (movil.matches) { BIB.porPagina = 30; dibujar(); }
+
   document.body.insertAdjacentHTML('beforeend', '<dialog id="visor"></dialog>');
   const visor = document.querySelector('#visor'), editar = abrirEditor;
   let tocada = false;
