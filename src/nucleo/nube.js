@@ -55,19 +55,42 @@
 
   // Sin sesión no se usa la app: el diálogo tapa todo y no se puede cerrar
   if (!localStorage.getItem('nube_sesion')) {
-    document.body.insertAdjacentHTML('beforeend', `<style>#dNube::backdrop{background:#111a1e}</style>
-<dialog id="dNube"><form><h2>Mi biblioteca</h2><p><input type="email" name="email" placeholder="Correo" autocomplete="username" required></p><p><input type="password" name="password" placeholder="Contraseña" autocomplete="current-password" required></p><button>Entrar</button></form></dialog>`);
+    document.body.insertAdjacentHTML('beforeend', `<style>
+#dNube{width:min(380px,calc(100vw - 32px));padding:36px 28px 28px;border:1px solid #2c3d43;border-radius:14px;background:linear-gradient(180deg,#18252a,#142126);color:#ece6d8;font:15px/1.4 system-ui,sans-serif;text-align:center;color-scheme:dark}
+#dNube::backdrop{background:radial-gradient(900px 500px at 50% 0,#1d3138,#111a1e 70%)}
+#dNube .ico{width:52px;height:52px;margin:0 auto 14px;display:grid;place-items:center;border-radius:12px;background:#9b8fe82e;color:#9b8fe8;font-size:28px}
+#dNube h2{margin:0;font:700 32px/1.1 Newsreader,Georgia,serif}
+#dNube .sub{margin:6px 0 24px;color:#8fa1a3;font-size:14px}
+#dNube label{display:block;margin:0 0 14px;text-align:left;color:#8fa1a3;font-size:13px}
+#dNube input{box-sizing:border-box;width:100%;margin-top:6px;padding:11px 13px;border:1px solid #2c3d43;border-radius:8px;background:#111a1e;color:#ece6d8;font:16px system-ui,sans-serif}
+#dNube input:focus{outline:2px solid #e8b04a;outline-offset:1px;border-color:transparent}
+#dNube button{width:100%;margin-top:8px;padding:12px;border:0;border-radius:999px;background:#e8b04a;color:#111a1e;font:600 15px system-ui,sans-serif;cursor:pointer}
+#dNube button:focus-visible{outline:2px solid #ece6d8;outline-offset:2px}
+#dNube button:disabled{opacity:.6;cursor:wait}
+#dNube .error{min-height:20px;margin:12px 0 0;color:#ea7a8a;font-size:13px}
+</style>
+<dialog id="dNube" aria-labelledby="tNube"><form>
+<div class="ico" aria-hidden="true">❡</div><h2 id="tNube">Mi biblioteca</h2><p class="sub">Inicia sesión para continuar</p>
+<label>Correo<input type="email" name="email" autocomplete="username" required></label>
+<label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
+<button>Entrar</button><p class="error" role="alert"></p>
+</form></dialog>`);
     const d = document.querySelector('#dNube'), f = d.querySelector('form');
     d.showModal();
     d.onclose = () => d.showModal();
     d.oncancel = e => e.preventDefault();
     f.onsubmit = async e => {
       e.preventDefault();
+      const boton = f.querySelector('button'), error = f.querySelector('.error');
+      boton.disabled = true; boton.textContent = 'Entrando…'; error.textContent = '';
       try {
         await entrar('password', { email: f.elements.email.value, password: f.elements.password.value });
         await nube();
         location.reload();
-      } catch { alert('No se pudo entrar. Revisa correo y contraseña.'); }
+      } catch {
+        error.textContent = 'No se pudo entrar. Revisa correo y contraseña.';
+        boton.disabled = false; boton.textContent = 'Entrar';
+      }
     };
     return;
   }

@@ -35,8 +35,7 @@ function tarjeta(lib, r) {
 (async () => {
   const cont = document.getElementById('tarjetas');
   const todo = await Promise.all(LIBRERIAS.map(async l => resumir(l, await leer(l))));
-  cont.innerHTML = LIBRERIAS.map((l, i) => tarjeta(l, todo[i])).join('') +
-    `<div class="nueva"><b>＋</b><span>Espacio para otra librería</span><span>Libros, juegos, series…<br>Agrégala en <code>hub/librerias.js</code></span></div>`;
+  cont.innerHTML = LIBRERIAS.map((l, i) => tarjeta(l, todo[i])).join('');
   const total = todo.reduce((s, r) => s + r.n, 0);
   const falta = todo.reduce((s, r) => s + r.falta, 0);
   document.getElementById('resumen').textContent = `${LIBRERIAS.length} librerías · ${total} títulos en total`;
