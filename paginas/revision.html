@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión de datos · Mi biblioteca</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2714%27%20fill=%27%23111a1e%27/%3E%3Ctext%20x=%2732%27%20y=%2747%27%20font-size=%2740%27%20text-anchor=%27middle%27%20fill=%27%236fcf97%27%20font-family=%27sans-serif%27%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&display=swap">
+<link rel="stylesheet" href="src/hub/estilos.css">
+<link rel="stylesheet" href="src/hub/revision.css">
+<script defer src="src/nucleo/leer.js"></script>
+<script defer src="src/hub/librerias.js"></script>
+<script defer src="src/hub/datos.js"></script>
+<script defer src="src/hub/revision.js"></script>
+<script defer src="src/config/nube-config.js"></script>
+<script defer src="src/nucleo/nube.js"></script>
+<link rel="manifest" href="src/manifest.json">
+</head>
+<body>
+<header class="cab">
+  <a class="volver" href="index.html">← Hub</a>
+  <h1>Revisión de datos</h1>
+  <p id="resumen" class="resumen">Leyendo tus librerías…</p>
+  <label class="oculta"><input type="checkbox" id="verocultos"> Mostrar también los que marqué como “no cuenta” <span id="nocuenta"></span></label>
+</header>
+<main id="secciones" class="secciones"></main>
+<footer class="pie">Solo se revisan los datos importantes; etiquetas, notas y fechas de visto/escuchado no cuentan. Las reglas están en <code>hub/librerias.js</code> (campo <code>revisar</code>).</footer>
+</body>
+</html>

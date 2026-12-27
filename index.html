@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi biblioteca</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2714%27%20fill=%27%23111a1e%27/%3E%3Ctext%20x=%2732%27%20y=%2747%27%20font-size=%2740%27%20text-anchor=%27middle%27%20fill=%27%239b8fe8%27%20font-family=%27sans-serif%27%3E%E2%9D%A1%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&display=swap">
+<link rel="stylesheet" href="src/hub/estilos.css">
+<script defer src="src/nucleo/leer.js"></script>
+<script defer src="src/hub/librerias.js"></script>
+<script defer src="src/hub/datos.js"></script>
+<script defer src="src/hub/hub.js"></script>
+<script defer src="src/config/nube-config.js"></script>
+<script defer src="src/nucleo/nube.js"></script>
+<link rel="manifest" href="src/manifest.json">
+</head>
+<body>
+<header class="cab">
+  <p class="sobre">Mi biblioteca</p>
+  <h1>¿Qué vemos hoy?</h1>
+  <p id="resumen" class="resumen"></p>
+  <a id="revisar" class="boton" href="paginas/revision.html">Revisar datos</a>
+</header>
+<main id="tarjetas" class="tarjetas"></main>
+<footer class="pie">Los números salen de tus datos guardados · para sumar una librería, edita <code>hub/librerias.js</code></footer>
+</body>
+</html>

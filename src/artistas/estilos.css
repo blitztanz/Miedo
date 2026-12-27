@@ -1,0 +1,61 @@
+#fregion[hidden],#fciudad[hidden]{display:none}
+
+/* Ficha del artista: datos a la izquierda, discografía a la derecha */
+#dart{width:min(1040px,96vw);padding:0;border-radius:16px;overflow:hidden}
+/* La barra izquierda queda fija; solo baja la discografía */
+.avis{display:grid;grid-template-columns:280px 1fr;grid-template-rows:minmax(0,1fr);max-height:min(90vh,900px)}
+.alado,.adisco{min-height:0;overflow-y:auto;scrollbar-width:none}
+.alado::-webkit-scrollbar,.adisco::-webkit-scrollbar{display:none}
+.alado{padding:22px;background:#101b20}
+.afoto{aspect-ratio:1;border-radius:12px;overflow:hidden;background:#1b2c33;display:grid;place-items:center;font:700 64px Newsreader,Georgia,serif;color:var(--apagado)}
+.afoto img{width:100%;height:100%;object-fit:cover;display:block}
+#anombre{font:700 25px/1.2 Newsreader,Georgia,serif;margin:16px 0 6px}
+.dato{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:2px 0}
+.dato dt{color:var(--apagado)}
+.dato dd{margin:0;text-align:right}
+#ainfo dl{margin:10px 0 0}
+#ainfo h4{margin:18px 0 8px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--apagado)}
+#ainfo .chips,#aextra .chips{display:flex;flex-wrap:wrap;gap:6px}
+#ainfo .chip,#aextra .chip{all:unset;box-sizing:border-box;cursor:pointer;background:#1b2c33;border-radius:999px;padding:4px 11px;font-size:13px;line-height:1.3}
+#ainfo .chip:hover,#ainfo .chip:focus-visible,#aextra .chip:hover,#aextra .chip:focus-visible{color:var(--estrella)}
+#ainfo .chip.fijo,#aextra .chip.fijo{cursor:default;color:var(--apagado)}
+#ainfo .chip.fijo:hover,#aextra .chip.fijo:hover{color:var(--apagado)}
+#aextra .alias .chip{background:none;box-shadow:inset 0 0 0 1px #3d5a66;color:#8fb8e8}
+#aextra .alias .chip:hover,#aextra .alias .chip:focus-visible{color:var(--estrella)}
+#aextra .alias .chip.fijo,#aextra .alias .chip.fijo:hover{color:#8fb8e8;opacity:.75}
+.miembros{list-style:none;margin:0 0 6px;padding:0;font-size:14px;line-height:1.45;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+.miembros li{padding:2px 0}
+.miembros small{display:block;color:var(--apagado);font-size:12px}
+.alado .cierra{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.alado .cierra .btn,.alado .cierra button{padding:7px 14px;font-size:13px}
+.adisco{padding:22px 26px 26px;min-width:0}
+.adisco>h2{font:700 13px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--apagado);margin:0 0 14px}
+.vacia-d{color:var(--apagado);font-size:14px}
+.grupo{margin-bottom:26px}
+.grupo h3{font:700 17px Newsreader,Georgia,serif;margin:0 0 8px}
+.grupo h3 small{font:400 12px system-ui,sans-serif;color:var(--apagado);margin-left:8px}
+.cab-d,.disco{display:grid;grid-template-columns:52px 1fr 100px 92px;align-items:center;gap:14px}
+.cab-d{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--apagado);padding-bottom:6px;border-bottom:1px solid var(--linea)}
+.cab-d .cab-t{grid-column:1 / 3}
+.cab-d button{all:unset;box-sizing:border-box;cursor:pointer;white-space:nowrap;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
+.cab-d>button{text-align:center}
+.cab-d button:hover,.cab-d button:focus-visible,.cab-d button.on{color:var(--estrella)}
+.cab-d button.on::after{content:' ↑';font-size:1.1em}
+.cab-d button.on[data-dir=desc]::after{content:' ↓'}
+.disco{padding:9px 0;border-bottom:1px solid #1d2d33;color:inherit;text-decoration:none}
+.disco:hover .tit-d b,.disco:focus-visible .tit-d b{color:var(--estrella)}
+.port-d{width:52px;aspect-ratio:1;border-radius:4px;overflow:hidden;background:#1b2c33}
+.port-d img{width:100%;height:100%;object-fit:cover;display:block}
+.tit-d b{font-size:16px;font-weight:600}
+.tit-d small{display:block;color:var(--apagado);font-size:12.5px;margin-top:2px}
+.avg-d{text-align:center;font:700 20px Newsreader,Georgia,serif;color:#8fb8e8}
+.mia-d{text-align:center;padding:9px 0;border-radius:6px;background:#1b2c33;color:#6fcf97;font-weight:600}
+.mia-d.sin{color:var(--apagado);font-weight:400}
+@media(max-width:760px){.avis{grid-template-columns:1fr;grid-template-rows:none;overflow-y:auto;scrollbar-width:none}.alado,.adisco{overflow:visible}.cab-d,.disco{grid-template-columns:44px 1fr 84px 64px}}
+#aextra h2{font:700 13px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--apagado);margin:18px 0 10px}
+#aextra h2:first-child{margin-top:6px}
+#aextra .chips{margin-bottom:6px}
+
+#lfmcomparar{width:min(640px,94vw)}#lfmcomparar textarea{width:100%;margin:8px 0}#lfmcomparar ul{max-height:320px;overflow:auto;padding-left:18px;margin:6px 0}#lfmcomparar li{margin:3px 0}#lfmcomparar li button{margin-left:6px;padding:1px 8px;font-size:12px}#lfmcomparar .apagado{color:var(--apagado)}
+#lfmcomparar label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--apagado)}#lfmcomparar input[type=checkbox]{width:auto;padding:0}
+#sinficha{width:min(640px,94vw)}#sinficha ul{max-height:360px;overflow:auto;padding-left:18px;margin:6px 0}#sinficha li{margin:4px 0}#sinficha li small{margin-left:4px}#sinficha li button{margin-left:6px;padding:1px 8px;font-size:12px}#sinficha .apagado{color:var(--apagado)}

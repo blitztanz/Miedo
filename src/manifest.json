@@ -1,0 +1,3 @@
+{ "name": "Mi biblioteca", "short_name": "Biblioteca", "start_url": "../index.html", "display": "standalone",
+  "background_color": "#111a1e", "theme_color": "#111a1e",
+  "icons": [{ "src": "img/icono.svg", "sizes": "any", "type": "image/svg+xml" }] }
