@@ -4,7 +4,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-tap-highlig
 header:not(.cab){position:static;padding:14px 14px 10px;gap:8px;border:0}
 header h1{font-size:30px;margin:0}
 header:not(.cab)>button,header>.btn{padding:8px 12px;font-size:13px;border-radius:999px}
-#exportar,#importar,#guardado{display:none}
+#guardado{display:none}
 #nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:15;display:flex;justify-content:space-around;gap:4px;margin:0;padding:6px;border:1px solid var(--linea);border-radius:999px;background:#18252aee;backdrop-filter:blur(12px);box-shadow:0 8px 24px #0008}
 #nav a{flex:1;text-align:center;padding:10px 0;border-radius:999px}
 #filtros{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;padding:10px 12px;background:var(--tinta)}
@@ -27,15 +27,23 @@ dialog input,dialog textarea,dialog select{font-size:16px}
 .tarjetas{grid-template-columns:1fr;gap:14px;padding:8px 14px 30px}
 .tarjeta{padding:16px;gap:12px}
 .tarjeta .desc,.tarjeta .ir{display:none}
-dialog#visor[open]{display:block;padding:0 20px calc(20px + env(safe-area-inset-bottom));text-align:center;animation:subir .25s ease}
-#visor img{display:block;max-width:62%;max-height:42dvh;margin:22px auto 16px;border-radius:12px;box-shadow:0 16px 40px #000a}
-#visor h2{margin:0;font:700 26px/1.15 Newsreader,Georgia,serif}
-#visor p{margin:6px 0;color:var(--apagado)}
-#visor .nota{color:#e8b04a;font-size:28px;font-weight:700}
-#visor .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0}
-#visor .chips span{padding:4px 11px;border:1px solid var(--linea);border-radius:999px;font-size:12px}
-#visor .acciones{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 0;background:var(--tinta)}
-#visor button{flex:1;padding:13px;border-radius:999px}
+dialog#visor[open]{--f:1;display:flex;flex-direction:column;gap:8px;width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;overflow:hidden;touch-action:none;padding:14px 16px calc(12px + env(safe-area-inset-bottom));text-align:center;font-size:calc(13px * var(--f));animation:subir .25s ease}
+#visor .foto{flex:1 1 0;min-height:90px}
+#visor img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 24px #000a)}
+#visor h2{margin:0;font:700 calc(22px * var(--f))/1.15 Newsreader,Georgia,serif}
+#visor .nota{margin:0;color:#e8b04a;font-size:calc(20px * var(--f));font-weight:700}
+#visor .nota small{color:var(--apagado);font-size:.6em;font-weight:400}
+#visor dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;text-align:left}
+#visor dl div{padding:6px 10px;border:1px solid var(--linea);border-radius:10px;background:var(--panel);min-width:0}
+#visor dl .ancho{grid-column:1/-1}
+#visor dt{color:var(--apagado);font-size:.82em}
+#visor dd{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+#visor dl.denso{gap:4px}
+#visor dl.denso div{padding:3px 8px}
+#visor dl.denso dd{-webkit-line-clamp:1}
+#visor dl.denso .ancho{grid-column:auto}
+#visor .acciones{display:flex;gap:10px}
+#visor button{flex:1;padding:11px;border-radius:999px}
 }
 @keyframes subir{from{transform:translateY(40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){dialog#visor[open]{animation:none}}

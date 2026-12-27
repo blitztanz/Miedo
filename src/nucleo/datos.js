@@ -55,6 +55,12 @@ exportar.addEventListener('click', () => {
 
 importar.addEventListener('click', () => archivo.click());
 archivo.addEventListener('change', async () => {
-  db.splice(0, db.length, ...JSON.parse(await archivo.files[0].text()));
+  let nuevos;
+  try { nuevos = JSON.parse(await archivo.files[0].text()); } catch {}
+  archivo.value = '';
+  if (!Array.isArray(nuevos) || !nuevos.every(m => m?.titulo && m.id)) return alert('Ese archivo no es una librería válida.');
+  const ids = new Set(db.map(m => m.id)), comunes = nuevos.filter(m => ids.has(m.id)).length;
+  if (!confirm(`Se reemplazará ${BIB.nombre}: ${db.length} items actuales por ${nuevos.length} (${comunes} coinciden). ¿Continuar?`)) return;
+  db.splice(0, db.length, ...nuevos);
   datosCambiaron();
 });

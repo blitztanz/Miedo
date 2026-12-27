@@ -21,21 +21,28 @@
   window.abrirEditor = id => {
     if (!tocada || !movil.matches) return editar(id);
     const m = items.find(x => x.id === id);
-    const autor = [m.artista, m.director, m.autor, m.desarrolladora, m.estudios].find(v => v?.length);
     const nota = m.mia ?? m.comb;
-    visor.innerHTML = `${m.poster ? `<img src="${esc(m.poster)}" alt="">` : '<p></p>'}
+    const datos = BIB.campos.filter(c => !['titulo', 'poster', 'mia'].includes(c.n)).map(c => {
+      const v = m[c.n];
+      let texto = Array.isArray(v) ? v.map(x => typeof x === 'object' ? Object.values(x).filter(Boolean).join(' ') : x) : v;
+      if (Array.isArray(texto)) texto = texto.slice(0, 4).join(', ') + (texto.length > 4 ? ` +${texto.length - 4}` : '');
+      if (texto === true) texto = 'Sí';
+      if (texto == null || texto === false || texto === '') return '';
+      const et = String(c.et || c.n).replace(/\s*\(.*?\)/g, '');
+      return `<div${String(texto).length > 22 ? ' class="ancho"' : ''}><dt>${esc(et)}</dt><dd>${esc(texto)}</dd></div>`;
+    }).join('');
+    visor.innerHTML = `<div class="foto">${m.poster ? `<img src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer">` : ''}</div>
       <h2>${esc(m.titulo || m.nombre)}</h2>
-      <p>${esc([].concat(autor ?? []).join(' / '))}</p>
-      <p>${esc(m.estreno || m.anio || '')}</p>
-      ${nota != null ? `<p class="nota">★ ${+(+nota).toFixed(2)}</p><p>${m.mia != null ? 'Mi nota' : 'Nota combinada'} (de ${BIB.max})</p>` : ''}
-      <div class="chips">${[].concat(m.generos ?? []).map(g => `<span>${esc(g)}</span>`).join('')}</div>
-      <p>${esc(m.notas)}</p>
+      ${nota != null ? `<p class="nota">★ ${+(+nota).toFixed(2)} <small>${m.mia != null ? 'mi nota' : 'combinada'}, de ${BIB.max}</small></p>` : ''}
+      <dl${datos.split('<dt>').length > 13 ? ' class="denso"' : ''}>${datos}</dl>
       <div class="acciones"><button type="button" value="editar">Editar</button><button type="button" class="principal">Cerrar</button></div>`;
     visor.onclick = e => {
-      if (e.target === visor && e.clientY < visor.getBoundingClientRect().top) visor.close();
       const b = e.target.closest('button');
       if (b) { visor.close(); if (b.value) editar(id); }
     };
+    visor.style.removeProperty('--f');
     visor.showModal();
+    // Achica la letra hasta que todo quepa sin deslizar
+    for (let f = 1; f > .6 && visor.scrollHeight > visor.clientHeight; f -= .05) visor.style.setProperty('--f', f);
   };
 })();
