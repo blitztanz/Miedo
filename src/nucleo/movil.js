@@ -21,28 +21,26 @@
   window.abrirEditor = id => {
     if (!tocada || !movil.matches) return editar(id);
     const m = items.find(x => x.id === id);
-    const nota = m.mia ?? m.comb;
-    const datos = BIB.campos.filter(c => !['titulo', 'poster', 'mia'].includes(c.n)).map(c => {
-      const v = m[c.n];
-      let texto = Array.isArray(v) ? v.map(x => typeof x === 'object' ? Object.values(x).filter(Boolean).join(' ') : x) : v;
-      if (Array.isArray(texto)) texto = texto.slice(0, 4).join(', ') + (texto.length > 4 ? ` +${texto.length - 4}` : '');
-      if (texto === true) texto = 'Sí';
-      if (texto == null || texto === false || texto === '') return '';
-      const et = String(c.et || c.n).replace(/\s*\(.*?\)/g, '');
-      return `<div${String(texto).length > 22 ? ' class="ancho"' : ''}><dt>${esc(et)}</dt><dd>${esc(texto)}</dd></div>`;
-    }).join('');
-    visor.innerHTML = `<div class="foto">${m.poster ? `<img src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer">` : ''}</div>
+    const autor = [m.artista, m.director, m.autor, m.desarrolladora, m.estudios].find(v => v?.length);
+    const anio = m.anio || String(m.estreno || m.inicio || '').match(/\d{4}/)?.[0];
+    const linea = [anio, m.duracion && m.director && `${m.duracion} min`, m.paginas && `${m.paginas} págs.`, m.episodios && `${m.episodios} eps.`, [].concat(m.tipo ?? [])[0], m.estado].filter(Boolean).join('  ·  ');
+    const img = m.poster ? `<img src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer">` : '';
+    visor.innerHTML = `<div class="fondo">${img}</div>
+      <div class="portada">${img}</div>
       <h2>${esc(m.titulo || m.nombre)}</h2>
-      ${nota != null ? `<p class="nota">★ ${+(+nota).toFixed(2)} <small>${m.mia != null ? 'mi nota' : 'combinada'}, de ${BIB.max}</small></p>` : ''}
-      <dl${datos.split('<dt>').length > 13 ? ' class="denso"' : ''}>${datos}</dl>
+      <p class="autor">${esc([].concat(autor ?? []).join(', '))}</p>
+      <p class="linea">${esc(linea)}</p>
+      <div class="notas">
+        ${m.mia != null ? `<div><span class="estrellas" style="--p:${m.mia / BIB.max * 100}%">★★★★★</span><small>Mi nota · ${+(+m.mia).toFixed(2)}</small></div>` : ''}
+        ${m.comb != null ? `<div><b>${(+m.comb).toFixed(2)}</b><small>Público</small></div>` : ''}
+      </div>
+      <div class="chips">${[].concat(m.generos ?? []).slice(0, 4).map(g => `<span>${esc(g)}</span>`).join('')}</div>
+      ${m.notas ? `<p class="resena">${esc(m.notas)}</p>` : ''}
       <div class="acciones"><button type="button" value="editar">Editar</button><button type="button" class="principal">Cerrar</button></div>`;
     visor.onclick = e => {
       const b = e.target.closest('button');
       if (b) { visor.close(); if (b.value) editar(id); }
     };
-    visor.style.removeProperty('--f');
     visor.showModal();
-    // Achica la letra hasta que todo quepa sin deslizar
-    for (let f = 1; f > .6 && visor.scrollHeight > visor.clientHeight; f -= .05) visor.style.setProperty('--f', f);
   };
 })();

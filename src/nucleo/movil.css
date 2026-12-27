@@ -27,23 +27,23 @@ dialog input,dialog textarea,dialog select{font-size:16px}
 .tarjetas{grid-template-columns:1fr;gap:14px;padding:8px 14px 30px}
 .tarjeta{padding:16px;gap:12px}
 .tarjeta .desc,.tarjeta .ir{display:none}
-dialog#visor[open]{--f:1;display:flex;flex-direction:column;gap:8px;width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;overflow:hidden;touch-action:none;padding:14px 16px calc(12px + env(safe-area-inset-bottom));text-align:center;font-size:calc(13px * var(--f));animation:subir .25s ease}
-#visor .foto{flex:1 1 0;min-height:90px}
-#visor img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 24px #000a)}
-#visor h2{margin:0;font:700 calc(22px * var(--f))/1.15 Newsreader,Georgia,serif}
-#visor .nota{margin:0;color:#e8b04a;font-size:calc(20px * var(--f));font-weight:700}
-#visor .nota small{color:var(--apagado);font-size:.6em;font-weight:400}
-#visor dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;text-align:left}
-#visor dl div{padding:6px 10px;border:1px solid var(--linea);border-radius:10px;background:var(--panel);min-width:0}
-#visor dl .ancho{grid-column:1/-1}
-#visor dt{color:var(--apagado);font-size:.82em}
-#visor dd{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-#visor dl.denso{gap:4px}
-#visor dl.denso div{padding:3px 8px}
-#visor dl.denso dd{-webkit-line-clamp:1}
-#visor dl.denso .ancho{grid-column:auto}
-#visor .acciones{display:flex;gap:10px}
-#visor button{flex:1;padding:11px;border-radius:999px}
+dialog#visor[open]{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;overflow:hidden;touch-action:none;isolation:isolate;padding:28px 22px calc(14px + env(safe-area-inset-bottom));text-align:center;animation:subir .25s ease}
+#visor .fondo{position:absolute;inset:0 0 auto;height:55%;z-index:-1;overflow:hidden;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+#visor .fondo img{width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(.55);transform:scale(1.2)}
+#visor .portada{flex:1 1 0;min-height:110px;width:100%;display:flex;justify-content:center;align-items:flex-end}
+#visor .portada img{max-width:68%;max-height:100%;border-radius:10px;border:1px solid #ffffff26;box-shadow:0 20px 45px #000b}
+#visor h2{margin:8px 0 0;font:700 27px/1.12 Newsreader,Georgia,serif;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#visor p{margin:0;font-size:13px;color:var(--apagado)}
+#visor .autor{font-size:16px;color:var(--papel)}
+#visor .notas{display:flex;justify-content:center;gap:36px;align-items:flex-end;margin:6px 0}
+#visor .notas small{display:block;color:var(--apagado);font-size:12px}
+#visor .notas b{font-size:26px;line-height:1.2}
+#visor .estrellas{display:block;font-size:30px;letter-spacing:3px;background:linear-gradient(90deg,#e8b04a var(--p),#ffffff2e var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+#visor .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#visor .chips span{padding:4px 12px;border-radius:999px;background:#ffffff12;font-size:12px}
+#visor .resena{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-style:italic}
+#visor .acciones{display:flex;gap:10px;width:100%;margin-top:6px}
+#visor button{flex:1;padding:13px;border-radius:999px}
 }
 @keyframes subir{from{transform:translateY(40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){dialog#visor[open]{animation:none}}
