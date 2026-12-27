@@ -1,6 +1,5 @@
-// Ficha de cada artista o banda (pegado desde RYM). Ficha y discografía: artistas/extras.js.
 
-// Parte "a, b (c, d), e" solo en las comas de afuera de los paréntesis
+// Separa nombres por comas
 const partirFuera = s => {
   const sal = []; let d = 0, x = '';
   for (const c of s) {
@@ -10,13 +9,12 @@ const partirFuera = s => {
   return [...sal, x.trim()].filter(Boolean);
 };
 
-// Región sin ciudad ("Mie, Japan"): se escribe una marca en lugar de la ciudad, "-, Mie, Japan" (o "?" o "sin ciudad").
-// Cuenta como región Mie sin ciudad y la marca no se muestra.
 const SIN_CIUDAD = /^\s*(-|–|—|\?|sin ciudad)\s*(,|$)/i;
+// Quita marcas del texto pegado
 const quitarMarca = lugar => String(lugar ?? '').replace(SIN_CIUDAD, '').trim();
 
 const BIB = {
-  clave: 'artistas', // no cambiar: es la clave de localStorage
+  clave: 'artistas',
   nombre: 'Mis artistas',
   archivo: 'datos/datos-artistas.js',
   exporta: 'artistas.json',
@@ -50,7 +48,7 @@ const BIB = {
   campos: [
     { n: 'titulo', et: 'Nombre', ancho: true, req: true },
     { n: 'otros', et: 'Otros nombres (separados por coma). En una banda, sus álbumes se fusionan; en un solista, son sus otros proyectos', ancho: true, lista: true, ph: 'Brave Little Abacus' },
-    { n: 'solista', et: 'Es solista (sus otros nombres son proyectos aparte, no se fusionan)', ancho: true, tipo: 'check' }, // el pegado lo marca solo (RYM dice "Born" en solistas y "Formed" en bandas)
+    { n: 'solista', et: 'Es solista (sus otros nombres son proyectos aparte, no se fusionan)', ancho: true, tipo: 'check' },
     { n: 'fusion', et: 'Nombres que sí se fusionan con este artista (separados por coma): sus álbumes salen en su ficha aunque sea solista. Para un nombre anterior suyo, por ejemplo', ancho: true, lista: true, ph: '공중도덕 [Gongjoong Doduk]' },
     { n: 'poster', et: 'Link de la foto', ancho: true, tipo: 'url' },
     { n: 'inicio', et: 'Formado / nació', ph: 'November 2022' },
@@ -70,15 +68,12 @@ const BIB = {
     { k: 'pais', id: 'fpais', et: 'País', modo: 'unico', n: 1 },
     { k: 'region', id: 'fregion', et: 'Región', modo: 'unico', n: 1 },
     { k: 'ciudad', id: 'fciudad', et: 'Ciudad', modo: 'unico', n: 1 },
-    // Dos filtros de año: Formado solo mira bandas y Nacido solo solistas
     { k: 'anioBanda', id: 'fanioBanda', et: 'Formado', modo: 'anio' },
     { k: 'anioSolista', id: 'fanioSolista', et: 'Nacido', modo: 'anio' }
   ],
   orden: [['id', 'Recién agregados'], ['rel', 'Formación o nacimiento'], ['seguidores', 'Seguidores en RYM'], ['miaArt', 'Mi nota (promedio de sus discos)'], ['combArt', 'Nota combinada (promedio de sus discos)'], ['titulo', 'Nombre (A a Z)']],
   fechaDe: m => m.inicio,
   ordenTexto: { titulo: m => m.titulo },
-  // Del lugar ("Santiago, Región Metropolitana de Santiago, Chile"): país = lo último, región = lo penúltimo (si hay 3 o más partes),
-  // ciudad = lo primero y año = el de la fecha de formación o nacimiento
   derivar: m => {
     const sinCiudad = SIN_CIUDAD.test(m.lugar || '');
     const partes = quitarMarca(m.lugar).split(',').map(x => x.trim()).filter(Boolean);
@@ -94,8 +89,6 @@ const BIB = {
       texto: [m.titulo, ...m.otros, ...m.fusion, quitarMarca(m.lugar), ...m.generos, ...m.miembros, ...m.miembroDe, ...m.relacionados].join(' ').toLowerCase()
     };
   },
-  // País -> Región -> Ciudad: Región aparece con un País elegido (si tiene regiones) y Ciudad con una Región elegida
-  // (o con el País, si no tiene regiones); lo elegido más abajo que ya no vale se limpia
   alBotones: () => {
     if (!estado.pais || (estado.region && !items.some(m => m.pais === estado.pais && m.region === estado.region))) estado.region = '';
     if (!estado.pais || (estado.ciudad && !items.some(m => m.pais === estado.pais && (!estado.region || m.region === estado.region) && m.ciudad === estado.ciudad))) estado.ciudad = '';
@@ -103,14 +96,11 @@ const BIB = {
     fciudad.hidden = !estado.pais || (!fregion.hidden && !estado.region);
     if (fciudad.hidden) estado.ciudad = '';
   },
-  // Pega la página de un artista de RYM (con o sin links): cada dato va tras su título (Formed, Members, Related Artists...)
   pegar: t => {
-    // se ignora el aviso "A profile update has been submitted..."
     const L = t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').split(/\r?\n/).map(x => x.trim()).filter(x => x && !/^A profile update has been submitted/i.test(x));
     const ETQ = ['Formed', 'Born', 'Currently', 'Work relevant to', 'Disbanded', 'Died', 'Also Known As', 'Member of', 'Notes', 'Members', 'Related Artists', 'Genres', 'Share'];
     const val = e => { const i = L.indexOf(e); if (i < 0) return ''; let j = i + 1; while (j < L.length && !ETQ.includes(L[j])) j++; return L.slice(i + 1, j).join(' '); };
     const primera = L.findIndex(x => ETQ.includes(x));
-    // "November 2022, Santiago, Chile": hasta el año es la fecha; lo que sigue, el lugar
     const [fecha, lugar] = (v => { const m = v.match(/^(.*?\b\d{4})\b,?\s*(.*)$/); return m ? [m[1], m[2]] : ['', v]; })(val('Formed') || val('Born'));
     const fin = (val('Disbanded') || val('Died')).match(/^(.*?\b\d{4})\b/)?.[1] ?? '';
     return {

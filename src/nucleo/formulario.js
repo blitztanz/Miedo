@@ -1,5 +1,5 @@
-// Agregar, editar y borrar; pegar texto de la página de origen (BIB.pegar).
 const form = document.querySelector('#f'), campos = form.elements;
+// Busca la definición de un campo
 const campoDe = nombre => BIB.campos.find(c => c.n === nombre);
 
 pegar.addEventListener('input', () => {
@@ -11,17 +11,20 @@ pegar.addEventListener('input', () => {
 nuevo.addEventListener('click', () => { form.reset(); campos.uid.value = ''; pegar.value = ''; borrar.hidden = true; modificado.textContent = ''; pintarCombinada(); dlg.showModal(); inicial = instantanea(); });
 cancelar.addEventListener('click', () => dlg.close());
 
-// Cerrar al clicar fuera: el clic debe empezar y terminar afuera; con cambios sin guardar, pregunta
+// Indica si el clic fue fuera
 const fueraDe = (el, ev) => { const r = el.getBoundingClientRect(); return ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom; };
+// Cierra un diálogo al clicar fuera
 const cerrarFuera = (d, ok = () => true) => {
   let desde = false;
   d.addEventListener('mousedown', ev => { desde = fueraDe(d, ev); });
   d.addEventListener('click', ev => { const fuera = desde && fueraDe(d, ev); desde = false; if (fuera && ok()) d.close(); });
 };
+// Estado del formulario para detectar cambios
 const instantanea = () => [...campos].map(e => e.type === 'checkbox' ? e.checked : e.value).join('\u0001') + pegar.value;
 let inicial = '';
 cerrarFuera(dlg, () => instantanea() === inicial || confirm('¿Descartar los cambios?'));
 
+// Abre el editor de un item
 function abrirEditor(id) {
   const m = db.find(x => x.id === id);
   form.reset(); pegar.value = ''; borrar.hidden = false;
@@ -42,6 +45,7 @@ grid.addEventListener('click', ev => {
 });
 grid.addEventListener('keydown', ev => ev.key === 'Enter' && ev.target.click());
 
+// Convierte el formulario en un item
 function leerFormulario() {
   const o = {};
   for (const el of campos) {
@@ -61,6 +65,7 @@ form.addEventListener('input', ev => {
   if (campo) campos[campo].value = [...form.querySelectorAll(`[data-para="${campo}"]:checked`)].map(e => e.value).join(', ');
 });
 
+// Muestra la nota combinada
 function pintarCombinada() {
   form.querySelectorAll('[data-para]').forEach(e => { e.checked = campos[e.dataset.para].value.split(', ').includes(e.value); });
   const comb = BIB.derivar(leerFormulario()).comb;

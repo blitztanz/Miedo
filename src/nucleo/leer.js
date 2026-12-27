@@ -1,3 +1,4 @@
+// Lee una librería (archivo o navegador)
 const leerLibreria = async (archivo, clave) => {
   const guardado = await new Promise(ok => {
     const f = document.createElement('iframe');

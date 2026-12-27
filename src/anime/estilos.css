@@ -1,6 +1,5 @@
 @media(max-width:1300px){#filtros{flex-wrap:wrap}#filtros input,#filtros select,#filtros .filtro{flex:1 1 140px}}
 
-/* Series */
 #filtros .seg{flex:none}
 .card.serie .poster{box-shadow:4px 4px 0 -1px var(--panel),4px 4px 0 0 var(--linea)}
 .temps{position:absolute;z-index:1;top:6px;right:6px;background:#0b1215cc;border:1px solid var(--linea);border-radius:999px;padding:1px 8px;font:600 12px system-ui;color:var(--papel)}
@@ -15,14 +14,12 @@
 .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .cierra{display:flex;justify-content:flex-end;margin-top:14px}
-/* Secuelas/precuelas pendientes */
 .pend{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--linea);border-radius:999px;padding:3px 4px 3px 12px;color:var(--apagado);font-size:13px}
 .pend.apagada{opacity:.55;text-decoration:line-through}
 .pend button{all:unset;cursor:pointer;width:20px;height:20px;border-radius:50%;text-align:center;line-height:20px;color:var(--papel)}
 .pend button:hover{background:var(--linea)}
 .enlace{all:unset;cursor:pointer;color:var(--apagado);font-size:13px;text-decoration:underline}
 .enlace:hover{color:var(--papel)}
-/* Relacionado por tipo */
 .rel{margin:0 0 4px}
 .rel summary{list-style:none;cursor:pointer;font-size:13px;line-height:1.4;padding:1px 0;color:var(--apagado)}
 .rel summary::-webkit-details-marker{display:none}
@@ -30,7 +27,6 @@
 .rel summary small{margin-left:4px;opacity:.7}
 .rel .chips{margin:2px 0 6px;gap:4px}
 
-/* Secuelas por ver (atajo S): lo demás se atenúa y las series con secuela llevan un puntito */
 .card.sec-no{opacity:.5;transition:opacity .2s}
 .card.sec-no:hover,.card.sec-no:focus-visible{opacity:.9}
 .sec-punto{position:absolute;z-index:1;top:7px;left:7px;width:9px;height:9px;border-radius:50%;background:var(--estrella);opacity:.8;box-shadow:0 0 0 2px #0b1215aa}

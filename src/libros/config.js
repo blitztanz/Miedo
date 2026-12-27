@@ -1,5 +1,5 @@
 const BIB = {
-  clave: 'libros', // no cambiar: es la clave de localStorage
+  clave: 'libros',
   nombre: 'Mis libros',
   archivo: 'datos/datos-libros.js',
   exporta: 'libros.json',
@@ -60,14 +60,13 @@ const BIB = {
   alGuardar: o => { o.anio = o.publicado || null; },
   pegar: t => {
     const MOODS = ['adventurous', 'challenging', 'dark', 'emotional', 'funny', 'hopeful', 'informative', 'inspiring', 'lighthearted', 'mysterious', 'reflective', 'relaxing', 'sad', 'tense'];
-    const COMPUESTOS = ['science fiction', 'young adult', 'new adult', 'middle grade', 'graphic novels', 'graphic novel', 'true crime', 'self help', 'short stories']; // géneros de dos palabras
+    const COMPUESTOS = ['science fiction', 'young adult', 'new adult', 'middle grade', 'graphic novels', 'graphic novel', 'true crime', 'self help', 'short stories'];
     const PREGUNTAS = [['Pace', 'ritmo'], ['Plot or character driven?', 'enfoque'], ['Strong character development?', 'desarrollo'], ['Loveable characters?', 'queribles'], ['Diverse cast of characters?', 'diversidad'], ['Flaws of characters a main focus?', 'defectos']];
     const ESTADOS = { 'to read': 'Por leer', 'currently reading': 'Leyendo', 'read': 'Leído', 'did not finish': 'Abandonado', 'paused': 'Pausado' };
     const mayus = x => x.charAt(0).toUpperCase() + x.slice(1);
 
     const crudas = t.replace(/\r/g, '').split('\n').map(x => x.trim());
     const lineas = crudas.map(l => l.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim());
-    // La línea del autor trae también a quienes participaron ("A with B (Translator)"): solo se guardan los autores
     const ROL = /\(.*?\)|\b(translators?|contributors?|editors?|illustrators?|narrators?|introduction|foreword|afterword|adapter|compiler|photographer|cover design)\b/i;
     const soloAutores = (cruda, plana) => {
       const antes = cruda.split(/\s+with\s+|(?<=[a-z\]\)])with(?=\s*[\[A-Z])/)[0];
@@ -77,15 +76,14 @@ const BIB = {
       const nombres = limpia.split(/,|\n|\s+&\s+|\s+and\s+/).map(x => x.trim()).filter(x => x && !ROL.test(x));
       return nombres.length ? nombres : [plana];
     };
-    const dato = { titulo: '', autor: '', paginas: '', publicado: '', generos: '', moods: '', ritmo: '', enfoque: '', desarrollo: '', queribles: '', diversidad: '', defectos: '', sg: '' }; // vacía lo que la página no trae
+    const dato = { titulo: '', autor: '', paginas: '', publicado: '', generos: '', moods: '', ritmo: '', enfoque: '', desarrollo: '', queribles: '', diversidad: '', defectos: '', sg: '' };
 
-    // Título, autor y datos: "297 pages • paperback • first pub 1931" va justo después del autor, que va después del título
     const vivas = lineas.map((l, i) => i).filter(i => lineas[i]);
     const iInfo = lineas.findIndex(l => /^\d[\d,]*\s+pages?\b/i.test(l) || /\bfirst pub \d{4}/i.test(l));
     if (iInfo >= 0) {
       const p = vivas.indexOf(iInfo), jTags = vivas[p + 1];
       const iAncla = vivas.reduce((r, j, n) => n < p && /^(report missing|add contents|book information)/i.test(lineas[j]) ? n : r, -1);
-      const pTitulo = iAncla >= 0 && iAncla + 1 < p ? iAncla + 1 : p - 2; // el título va justo después de "Report missing/incorrect information"
+      const pTitulo = iAncla >= 0 && iAncla + 1 < p ? iAncla + 1 : p - 2;
       const jTitulo = vivas[pTitulo], bloque = vivas.slice(pTitulo + 1, p);
       if (jTitulo !== undefined) dato.titulo = lineas[jTitulo];
       if (bloque.length) dato.autor = soloAutores(bloque.map(j => crudas[j]).join('\n'), bloque.map(j => lineas[j]).join(' ')).join(', ');
@@ -94,7 +92,6 @@ const BIB = {
         if ((m = parte.match(/^(\d[\d,]*)\s+pages?$/i))) dato.paginas = m[1].replace(/,/g, '');
         else if ((m = parte.match(/^first pub (\d{4})$/i))) dato.publicado = m[1];
       }
-      // La línea de tags mezcla géneros, moods y ritmo: aquí solo van los géneros
       if (jTags !== undefined) {
         let tags = lineas[jTags].toLowerCase();
         for (const c of COMPUESTOS) tags = tags.replaceAll(c, c.replace(' ', '_'));
@@ -119,7 +116,6 @@ const BIB = {
       dato.moods = [...new Set(moods)].join(', ');
     }
 
-    // Preguntas de la comunidad: se guarda la respuesta más votada ("75% of readers chose slow" -> Slow); N/A queda vacío
     PREGUNTAS.forEach(([encabezado, campo]) => {
       const i = hallar(encabezado.toLowerCase());
       if (i < 0) return;

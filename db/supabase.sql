@@ -184,15 +184,18 @@ do $$ declare r text; begin
   end loop;
 end $$;
 
+-- Devuelve el id de un campo
 create function campo(p text) returns int language sql as $$
   insert into campos (nombre) values (p) on conflict do nothing;
   select id from campos where nombre = p;
 $$;
+-- Devuelve el id de un término
 create function termino(p_campo int, p text) returns bigint language sql as $$
   insert into terminos (campo_id, nombre) values (p_campo, p) on conflict do nothing;
   select id from terminos where owner = auth.uid() and campo_id = p_campo and nombre = p;
 $$;
 
+-- Guarda una librería; rechaza versiones viejas
 create function guardar_libreria(p_clave text, p_t bigint, p_items jsonb) returns boolean language plpgsql as $$
 declare
   lid bigint; m jsonb; n int; iid bigint; k text; v jsonb; c int; det regclass := to_regclass('det_' || p_clave); cols text[];
@@ -237,6 +240,7 @@ begin
   return true;
 end $$;
 
+-- Reconstruye el JSON de una librería
 create function leer_libreria(p_clave text) returns jsonb language plpgsql stable as $$
 declare lid bigint; det regclass := to_regclass('det_' || p_clave); i items; d jsonb; o jsonb; res jsonb := '[]';
 begin

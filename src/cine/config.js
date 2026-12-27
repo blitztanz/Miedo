@@ -1,4 +1,3 @@
-// Países en inglés (los del navegador más apodos de RYM), para reconocerlos entre los descriptores
 const PAISES = (() => {
   const s = new Set(['USA', 'UK', 'Russia', 'South Korea', 'North Korea', 'Hong Kong', 'Taiwan', 'Czech Republic', 'Czechoslovakia', 'Soviet Union', 'East Germany', 'West Germany', 'Yugoslavia', 'Macedonia', 'Palestine', 'Iran', 'Vietnam', 'Syria', 'Laos', 'Bolivia', 'Venezuela', 'Tanzania', 'Moldova']);
   try { const dn = new Intl.DisplayNames('en', { type: 'region' }); for (let a = 65; a < 91; a++) for (let b = 65; b < 91; b++) { const c = String.fromCharCode(a, b), n = dn.of(c); if (n && n !== c) s.add(n); } } catch (e) {}
@@ -6,7 +5,7 @@ const PAISES = (() => {
 })();
 
 const BIB = {
-  clave: 'peliculas', // no cambiar: es la clave de localStorage
+  clave: 'peliculas',
   nombre: 'Mi cine',
   archivo: 'datos/datos-cine.js',
   exporta: 'peliculas.json',
@@ -22,8 +21,6 @@ const BIB = {
     pegar: 'Abre la película en RateYourMusic, Ctrl+A, Ctrl+C y pega aquí: título, director, estreno, duración, nota y votos, ranking, idioma, país, géneros, reparto, guion, fotografía, música, montaje, animación, estudios y productoras se llenan solos'
   },
   miniatura: url => url.replace(/(image\.tmdb\.org\/t\/p\/)(original|w1280|w780|w500)/, '$1w342'),
-  // Formulario: n = nombre, et = etiqueta, ancho = fila completa, lista = varios valores (coma por defecto),
-  // tipo = num | fecha | url | area | check | select | casillas
   campos: [
     { n: 'titulo', et: 'Título (idioma original)', ancho: true, req: true },
     { n: 'alterno', et: 'Título en inglés (solo para buscar)', ancho: true },
@@ -51,7 +48,6 @@ const BIB = {
     { n: 'mia', et: 'Mi nota (0 a 5)', tipo: 'num', min: 0, max: 5, step: '0.5' },
     { n: 'notas', et: 'Notas', ancho: true, tipo: 'area', rows: 2 }
   ],
-  // Filtros: k = campo, id = id del botón, modo = unico | multi | anio | bool, mas = dentro de "Más filtros"
   filtros: [
     { k: 'paises', id: 'fpais', et: 'País', modo: 'unico', n: 1 },
     { k: 'idiomas', id: 'fidioma', et: 'Idioma', modo: 'unico', n: 1 },
@@ -83,14 +79,12 @@ const BIB = {
       ['subgeneros', /^[ \t]*Genres?[ \t]+.+\n+([^\t\r\n]+)[ \t]*(?=\r?\n|$)/m], ['subgeneros', /^[ \t]*Subgenres[ \t]+(.+)/m],
       ['paises', /^[ \t]*Countr(?:y|ies)[ \t]+(.+)/m]];
     const lineas = t.split(/\r?\n/).map(x => x.trim());
-    // Título: la línea anterior a [Film1234]; si no hay, la primera con texto
     const iCod = lineas.findIndex(x => /^\[Film\d+\]$/.test(x));
     const linea = (iCod > 0 ? lineas[iCod - 1] : lineas.find(x => x && !/^Search\.*$/i.test(x))) || '';
     const par = linea.match(/^(.*[^\u0000-\u024F])\s+([\u0000-\u024F].*)$/);
-    const dato = { titulo: par ? par[1] : linea, alterno: par ? par[2] : '', subgeneros: '', paises: '', reparto: '', guion: '', fotografia: '', musica: '', montaje: '', animacion: '', estudios: '', productoras: '', rymVotos: '', ranking: '' }; // vacía lo que el bloque no trae, para no arrastrar lo anterior
+    const dato = { titulo: par ? par[1] : linea, alterno: par ? par[2] : '', subgeneros: '', paises: '', reparto: '', guion: '', fotografia: '', musica: '', montaje: '', animacion: '', estudios: '', productoras: '', rymVotos: '', ranking: '' };
     for (const [k, r] of reglas) { const m = t.match(r); if (m) dato[k] = k === 'rymVotos' || k === 'ranking' ? m[1].replace(/,/g, '') : m[1].trim(); }
 
-    // Secciones de dos líneas por persona (nombre y papel): Cast y Crew
     const seccion = (ini, fines) => {
       const i = lineas.indexOf(ini);
       if (i < 0) return [];
@@ -106,7 +100,6 @@ const BIB = {
     dato.estudios = empresas('Studios');
     dato.productoras = empresas('Production Companies');
 
-    // Sin "Country": el país está entre los descriptores ("Japan, Color, Dolby Stereo")
     if (!dato.paises) {
       const desc = (t.match(/^[ \t]*Descriptors[ \t]+(.+)/m)?.[1] ?? '').split(',').map(x => x.trim());
       dato.paises = desc.filter(x => PAISES.has(x)).join(', ');

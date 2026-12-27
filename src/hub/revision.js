@@ -1,13 +1,13 @@
-// Entradas con datos importantes faltantes, por librería (reglas en hub/librerias.js, campo `revisar`).
-// La ✕ marca un dato como "no cuenta" y se guarda en este navegador.
 
 let ignorados = leerIgnorados();
 let verOcultos = false;
 const filtro = {};
 let datos = [];
 
+// Enlace para abrir un item
 const hrefDe = (lib, m) => `${lib.href}?q=${encodeURIComponent(tituloDe(m))}`;
 
+// Sección de una librería
 function seccion({ lib, total, lista }) {
   const vistas = lista.map(x => ({ ...x, faltan: x.faltan.filter(f => verOcultos || !ignorados.has(f.clave)) })).filter(x => x.faltan.length);
   const pendientes = vistas.reduce((s, x) => s + cuentaPend(x, ignorados), 0);
@@ -33,6 +33,7 @@ function seccion({ lib, total, lista }) {
   return `<section class="sec" style="--c:${lib.color};--asp:${lib.aspecto}">${cab}${cuerpo}</section>`;
 }
 
+// Muestra los datos por completar
 function dibujar() {
   const pend = datos.reduce((s, d) => s + d.lista.reduce((t, x) => t + cuentaPend(x, ignorados), 0), 0);
   const entradas = datos.reduce((s, d) => s + d.lista.filter(x => cuentaPend(x, ignorados)).length, 0);

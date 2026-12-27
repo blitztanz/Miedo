@@ -1,8 +1,6 @@
 #fregion[hidden],#fciudad[hidden]{display:none}
 
-/* Ficha del artista: datos a la izquierda, discografía a la derecha */
 #dart{width:min(1040px,96vw);padding:0;border-radius:16px;overflow:hidden}
-/* La barra izquierda queda fija; solo baja la discografía */
 .avis{display:grid;grid-template-columns:280px 1fr;grid-template-rows:minmax(0,1fr);max-height:min(90vh,900px)}
 .alado,.adisco{min-height:0;overflow-y:auto;scrollbar-width:none}
 .alado::-webkit-scrollbar,.adisco::-webkit-scrollbar{display:none}

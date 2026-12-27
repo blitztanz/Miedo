@@ -1,6 +1,5 @@
-// Anime y manga. Series, estaciones y cuadro de la serie: anime/extras.js.
 const BIB = {
-  clave: 'anime', // no cambiar: es la clave de localStorage
+  clave: 'anime',
   nombre: 'Mi anime',
   archivo: 'datos/datos-anime.js',
   exporta: 'anime.json',
@@ -60,21 +59,19 @@ const BIB = {
     { n: 'mal', et: 'Nota MyAnimeList (0 a 10)', tipo: 'num', min: 0, max: 10, step: 'any' },
     { n: 'mia', et: 'Mi nota (0 a 10)', tipo: 'num', min: 0, max: 10, step: '0.5' },
     { n: 'lista', et: 'Mi estado', tipo: 'select', opciones: ['Completado', 'En curso', 'Planeado', 'Pausado', 'Abandonado', 'Repitiendo'] },
-    // tablas: una fila por línea, columnas separadas por " | "
     { n: 'staff', et: 'Staff importante (una por línea: rol | nombre)', ancho: true, tipo: 'area', rows: 3, ph: 'Director | Kenji Nagasaki', filas: ['rol', 'nombre'] },
     { n: 'relaciones', et: 'Relaciones (una por línea: tipo | título | formato)', ancho: true, tipo: 'area', rows: 4, ph: 'Sequel | Boku no Hero Academia 2 | TV', filas: ['tipo', 'titulo', 'formato'] },
     { n: 'notas', et: 'Notas', ancho: true, tipo: 'area', rows: 2 }
   ],
-  normalizar: m => { m.ignorar ||= []; }, // secuelas/precuelas descartadas
+  normalizar: m => { m.ignorar ||= []; },
 
-  // Anime/Manga no es un filtro de panel: son los botones de anime/extras.js
   filtros: [
     { k: 'formato', id: 'fformato', et: 'Formato', modo: 'unico', n: 1 },
     { k: 'lista', id: 'flista', et: 'Mi estado', modo: 'unico', n: 1 },
     { k: 'generos', id: 'fgenero', et: 'Género', modo: 'multi', n: Infinity, cant: true },
     { k: 'tags', id: 'ftags', et: 'Etiquetas', modo: 'multi', n: Infinity, cant: true },
     { k: 'estudios', id: 'festudio', et: 'Estudio', modo: 'unico', n: Infinity },
-    { k: 'quien', id: 'fquien', et: 'Director', modo: 'unico', n: Infinity }, // director en anime, creador en manga
+    { k: 'quien', id: 'fquien', et: 'Director', modo: 'unico', n: Infinity },
     { k: 'anio', id: 'fanio', et: 'Año', modo: 'anio' }
   ],
   orden: [['id', 'Recién agregados'], ['mia', 'Mi nota'], ['comb', 'Nota combinada'], ['al', 'Nota AniList'], ['mal', 'Nota MyAnimeList'],
@@ -89,8 +86,6 @@ const BIB = {
       quien: m.staff.filter(s => roles.includes(s.rol)).map(s => s.nombre),
       texto: [m.titulo, m.ingles, m.nativo, ...m.sinonimos, ...m.estudios, ...m.staff.map(s => s.nombre)].join(' ').toLowerCase() };
   },
-  // Pega la página de AniList (Ctrl+A) y reparte los campos.
-  // Portada, nota personal, notas y serie no vienen en la página: no se tocan.
   pegar: t => {
     const ETQ = ['Format', 'Episodes', 'Episode Duration', 'Duration', 'Chapters', 'Volumes', 'Status', 'Start Date', 'End Date', 'Release Date', 'Season', 'Weighted Score', 'Mean Score',
       'Popularity', 'Favorites', 'Studios', 'Producers', 'Source', 'Hashtag', 'Genres', 'Romaji', 'English', 'Native', 'Synonyms', 'Tags',
@@ -110,23 +105,18 @@ const BIB = {
     const val = e => { const i = h.indexOf(e), v = h[i + 1]; return i < 0 || ETQ.includes(v) ? '' : v ?? ''; };
     const bloque = e => { const i = h.indexOf(e), f = h.findIndex((x, j) => j > i && ETQ.includes(x)); return i < 0 ? [] : h.slice(i + 1, f < 0 ? h.length : f); };
     const num = e => (val(e).match(/\d+/) || [''])[0];
-    // Duración en minutos: las películas la dan en horas
     const minutos = () => {
       const v = val('Episode Duration') || val('Duration'), h = +(v.match(/(\d+)\s*h/i) || [])[1] || 0, m = +(v.match(/(\d+)\s*m/i) || [])[1] || 0;
       return h || m ? String(h * 60 + m) : (v.match(/\d+/) || [''])[0];
     };
     const tags = bloque('Tags');
-    // Un solo día (película, OVA): "Release Date" en vez de Start/End Date
     const fecha1 = val('Start Date') || val('Release Date');
 
-    // Relaciones: tipo (a veces repetido), título, "Formato · Estado"
     const rel = [];
     for (let j = r0 + 1; r0 >= 0 && j < L.length - 3 && !['Characters', 'Staff', 'Status Distribution'].includes(L[j]);) {
       if (TIPOS.includes(L[j])) { const i = L[j + 1] === L[j] ? j + 1 : j; rel.push([L[j], L[i + 1], L[i + 2].split(' · ')[0]].join(' | ')); j = i + 3; } else j++;
     }
 
-    // Staff: nombre y rol en líneas seguidas, entre el "Staff" de la sección y "Status Distribution"
-    // (el otro "Staff" es una pestaña del menú)
     const s1 = L.indexOf('Status Distribution'), s0 = s1 < 0 ? -1 : L.lastIndexOf('Staff', s1), staff = [];
     for (let j = s0 + 1; s0 >= 0 && j < (s1 < 0 ? L.length : s1) - 1; j += 2) if (ROLES.includes(L[j + 1])) staff.push([L[j + 1], L[j]]);
     staff.sort((a, b) => ROLES.indexOf(a[0]) - ROLES.indexOf(b[0]));

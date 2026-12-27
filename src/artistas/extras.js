@@ -1,34 +1,42 @@
-// Ficha del artista al estilo RYM (datos a un lado, discografía al otro). La discografía sale de tu biblioteca de Música:
-// álbumes con el mismo nombre o con algún "otro nombre" de una banda (en solistas, los otros nombres son proyectos aparte y no se fusionan).
 
 let albumes = [];
 const porArtista = new Map();
+// Normaliza un nombre
 const nm = x => String(x ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
-// Un nombre puede venir como link markdown, con la otra grafía entre [] o (), o mitad coreana y mitad latina: cada forma cuenta como el mismo nombre.
+// Limpia un nombre de artista
 const limpiarNombre = n => String(n ?? '').replace(/\[(.+?)\]\(https?:[^)\s]*\)/g, '$1').replace(/https?:\/\/\S+/g, '').trim();
+// Variantes de un nombre para compararlo
 const clavesNombre = n => {
   n = limpiarNombre(n);
   const sin = n.replace(/\s*[\[(][^\])]*[\])]/g, ''), h = sin.match(/^([^\x00-\x7f]+?)\s+([\x00-\x7f].*)$/);
   return [...new Set([n, sin, ...[...n.matchAll(/[\[(]([^\])]+)[\])]/g)].map(m => m[1]), ...(h ? [h[1], h[2]] : [])].map(nm).filter(Boolean))];
 };
+// Año de un disco
 const anioDe = m => m.anio ?? (+(m.estreno || '').match(/\d{4}/)?.[0] || null);
+// Portada en tamaño chico
 const chica = u => String(u || '').replace(/(e\.snmc\.io\/i\/)\d+\//, '$1300/');
+// Nota combinada de un disco
 const combDe = a => { const r = [a.rym, a.aoty == null ? null : a.aoty / 20].filter(x => x != null); return r.length ? r.reduce((x, y) => x + y) / r.length : null; };
-// Los "otros nombres" de una banda se fusionan; los de un solista son proyectos aparte, salvo los de "fusion"
+// Todos los nombres de un artista
 const nombresDe = m => [m.titulo, ...(m.solista ? [] : m.otros ?? []), ...(m.fusion ?? [])];
+// Nombres alternativos
 const otrosDe = a => [...(Array.isArray(a.otros) ? a.otros : String(a.otros || '').split(',').map(x => x.trim()).filter(Boolean)), ...(a.fusion ?? [])];
+// Nombres que ya tienen ficha
 const nombresTenidos = extra => new Set([...items.flatMap(a => [a.titulo, ...otrosDe(a)]), ...extra].flatMap(clavesNombre));
+// Discos de un artista
 const discoDe = m => [...new Set(nombresDe(m).flatMap(n => clavesNombre(n).flatMap(k => porArtista.get(k) ?? [])))];
 
-// Nota de un artista = promedio de sus discos en tu biblioteca: tu nota (solo los que calificaste) y la combinada (RYM y AOTY).
-// nMia y nComb son cuántos discos entran en cada promedio; sirven para desempatar.
+// Promedio de una lista
 const promedio = l => l.length ? l.reduce((x, y) => x + y) / l.length : null;
+// Notas de un artista
 const notasDe = m => {
   const ds = discoDe(m), mias = ds.map(a => a.mia).filter(x => x != null), combs = ds.map(combDe).filter(x => x != null);
   return { miaArt: promedio(mias), nMia: mias.length, combArt: promedio(combs), nComb: combs.length };
 };
+// Calcula las notas de cada ficha
 const ponerNotas = () => { for (const m of items) Object.assign(m, notasDe(m)); };
 
+// Lee la librería de música
 async function cargarAlbumes() {
   albumes = await leerLibreria('datos/datos-musica.js', 'albumes');
   porArtista.clear();
@@ -36,8 +44,8 @@ async function cargarAlbumes() {
   ponerNotas();
 }
 
-// Discografía: por tipo (Album, EP...), de la más antigua a la más nueva, como en RYM
 const TIPOS = ['Album', 'Live Album', 'EP', 'Live EP', 'Single', 'Compilation', 'Collaboration', 'Split', 'Mixtape'];
+// Una fila de la ficha
 const fila = a => `
   <a class="disco" href="paginas/musica.html?q=${encodeURIComponent(a.titulo)}" title="Abrir en tu biblioteca de música">
     <span class="port-d">${a.poster ? `<img src="${esc(chica(a.poster))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
@@ -45,17 +53,19 @@ const fila = a => `
     <span class="avg-d" title="RYM ${a.rym ?? '–'} · AOTY ${a.aoty ?? '–'}">${combDe(a) == null ? '' : +combDe(a).toFixed(2)}</span>
     <span class="mia-d${a.mia == null ? ' sin' : ''}">${a.mia ?? '—'}</span>
   </a>`;
-// Orden de la discografía: clic en una columna ordena (texto A-Z, números de mayor a menor); otro clic invierte
 const ordDisco = { k: 'anio', dir: 1 };
+// Valor usado para ordenar
 const valorDe = (a, k) => k === 'titulo' ? a.titulo : k === 'anio' ? fechaOrden(a.estreno, a.anio) : k === 'comb' ? combDe(a) : a.mia;
+// Encabezado de la ficha
 const cabecera = (k, t) => `<button type="button" class="ord${ordDisco.k === k ? ' on' : ''}" data-ord="${k}"${ordDisco.k === k ? ` data-dir="${ordDisco.dir > 0 ? 'asc' : 'desc'}"` : ''}>${t}</button>`;
+// Ordena la discografía
 const ordenar = l => l.sort((p, q) => {
   const x = valorDe(p, ordDisco.k), y = valorDe(q, ordDisco.k);
   if (x == null || x === '') return (y == null || y === '') ? 0 : 1;
   if (y == null || y === '') return -1;
   return ordDisco.dir * (typeof x === 'string' ? x.localeCompare(y, 'es') : x - y);
 });
-// Los álbumes en vivo van en su propio grupo (Live Album...), como en RYM
+// Arma la lista de discos
 function discografia(m) {
   const ds = discoDe(m);
   if (!ds.length) return '<p class="vacia-d">Aún no tienes álbumes de este artista en tu biblioteca de música.</p>';
@@ -70,7 +80,9 @@ function discografia(m) {
 }
 
 let idArt = null;
+// Etiqueta clicable
 const chip = (t, atr) => `<button type="button" class="chip" ${atr}>${esc(t)}</button>`;
+// Abre la ficha de un artista
 function abrirArtista(id) {
   const m = items.find(x => x.id === id);
   idArt = id;
@@ -80,30 +92,24 @@ function abrirArtista(id) {
   const indice = new Map();
   for (const x of items) { const k = nm(x.titulo); if (!indice.has(k)) indice.set(k, x); }
   const yaEsta = r => indice.get(nm(r));
-  // Lista de artistas como chips: los que ya tienes abren su ficha; los demás quedan como texto
   const artistasEn = (titulo, lista, clase = '') => lista.length ? `<h2>${titulo}</h2><div class="chips ${clase}">${lista.map(r => yaEsta(r) ? chip(r, `data-ver="${yaEsta(r).id}" title="Abrir su ficha"`) : `<span class="chip fijo">${esc(r)}</span>`).join('')}</div>` : '';
   ainfo.innerHTML = '<dl>' + dato('También conocido como', [...(m.solista ? [] : m.otros ?? []), ...(m.fusion ?? [])].map(limpiarNombre).join(', ')) + dato('Formado', [m.inicio, m.fin && '– ' + m.fin].filter(Boolean).join(' ')) + dato('Lugar', quitarMarca(m.lugar)) + dato('Actualmente', m.actual) + dato('Trabajo relevante', m.trabajo) + dato('Seguidores', m.seguidores != null ? m.seguidores.toLocaleString('es') : '') + '</dl>'
     + (m.generos.length ? `<h4>Géneros</h4><div class="chips">${m.generos.map(g => chip(g, `data-q="${esc(g)}"`)).join('')}</div>` : '');
-  // Miembros, "miembro de" y relacionados van bajo la discografía (la columna izquierda queda corta, sin scroll)
   aextra.innerHTML = (m.miembros.length ? `<h2>Miembros</h2><ul class="miembros">${m.miembros.map(x => { const i = x.indexOf(' ('); return `<li>${esc(i < 0 ? x : x.slice(0, i))}${i < 0 ? '' : `<small>${esc(x.slice(i + 1))}</small>`}</li>`; }).join('')}</ul>` : '')
     + artistasEn('Miembro de', m.miembroDe)
-    + artistasEn('También conocido como (otros proyectos)', m.solista ? (m.otros ?? []).filter(r => !(m.fusion ?? []).some(f => nm(limpiarNombre(f)) === nm(limpiarNombre(r)))) : [], 'alias') // en bandas va en la barra del costado
+    + artistasEn('También conocido como (otros proyectos)', m.solista ? (m.otros ?? []).filter(r => !(m.fusion ?? []).some(f => nm(limpiarNombre(f)) === nm(limpiarNombre(r)))) : [], 'alias')
     + artistasEn('Relacionados', m.relacionados);
   adisco.innerHTML = discografia(m);
   if (!dart.open) dart.showModal();
 }
 
 Object.assign(BIB, {
-  // Los datos se recalculan al editar un artista: se vuelven a poner sus notas
   recalcular: ponerNotas,
-  // Mismo promedio: primero el de más discos con nota, y luego la otra nota
   desempate: (k, a, b) => k === 'miaArt' ? ((a.nMia || 0) - (b.nMia || 0)) || ((a.combArt ?? -1) - (b.combArt ?? -1))
     : k === 'combArt' ? ((a.nComb || 0) - (b.nComb || 0)) || ((a.miaArt ?? -1) - (b.miaArt ?? -1)) : 0,
   alIniciar: () => {
     combinada.hidden = true;
 
-    // Comparar con Last.fm: se pega tu página de Artistas (Biblioteca > Artistas; vale pegar varias seguidas)
-    // y se listan los que aún no tienes en Mis artistas (por nombre u "otros nombres"), con sus scrobbles.
     const dlfm = Object.assign(document.createElement('dialog'), { id: 'lfmcomparar' });
     dlfm.innerHTML = `<h3>Comparar con Last.fm</h3>
       <p class="apagado">En Last.fm entra a tu Biblioteca > Artistas, haz Ctrl+A, Ctrl+C y pega aquí (puedes pegar varias páginas una tras otra). Se muestran solo los artistas que aún no tienen ficha en Mis artistas.</p>
@@ -129,21 +135,18 @@ Object.assign(BIB, {
         lista.push({ nombre: a[1].trim(), scrobbles: n, rango: /^\d+$/.test(l[i - 1] ?? '') ? +l[i - 1] : null });
       });
       if (lista.length) return lista;
-      // Sin "Avatar for ...": rango, nombre y scrobbles en líneas seguidas
       l.forEach((x, i) => {
         const c = l[i + 2]?.match(/^([\d.,]+)(?:\s*scrobbles?)?$/);
         if (/^\d+$/.test(x) && l[i + 1] && !/^[\d.,]+$/.test(l[i + 1]) && c) lista.push({ nombre: l[i + 1], scrobbles: num(c[1]), rango: +x });
       });
       return lista;
     };
-    // Los ignorados se guardan en el navegador (clave -> nombre) y no vuelven a salir
     const CLAVE_IGN = 'lfm_ignorados';
     const leerIgn = () => { try { return JSON.parse(localStorage.getItem(CLAVE_IGN) || '{}') || {}; } catch { return {}; } };
     const guardarIgn = o => { try { localStorage.setItem(CLAVE_IGN, JSON.stringify(o)); } catch {} };
     let verIgnorados = false;
     const compararLfm = () => {
       const lista = leerLastfm(lfmtexto.value), vistos = new Set(), ign = leerIgn();
-      // Ya lo tienes si hay una ficha con ese nombre o uno de sus "otros nombres"; con la casilla, también si tiene álbumes en Música.
       const tengo = nombresTenidos(lfmalbumes.checked ? albumes.flatMap(a => a.artista ?? []) : []);
       const faltan = [], ignoradosAqui = [];
       lista.forEach(a => {
@@ -173,7 +176,6 @@ Object.assign(BIB, {
       else return;
       compararLfm();
     });
-    // Artistas con álbumes en Mi música que aún no tienen ficha (tecla S o botón)
     const dsin = Object.assign(document.createElement('dialog'), { id: 'sinficha' });
     dsin.innerHTML = `<h3>Artistas sin ficha</h3>
       <p class="apagado">Artistas de los que tienes álbumes en Mi música pero que aún no están en Mis artistas.</p>
@@ -228,8 +230,6 @@ Object.assign(BIB, {
     acerrar.addEventListener('click', () => dart.close());
     cerrarFuera(dart);
 
-    // Con Música cargada, las tarjetas muestran cuántos álbumes tienes; con ?ver=nombre se abre esa ficha
-    // (si no existe, "Agregar artista" con el nombre puesto)
     const ver = new URLSearchParams(location.search).get('ver');
     cargarAlbumes().then(() => {
       dibujar();

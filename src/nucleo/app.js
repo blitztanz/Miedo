@@ -1,10 +1,11 @@
-// Conecta búsqueda, orden y paginación, y arranca.
+// Vuelve a filtrar y dibujar
 const refrescar = () => { pagina = 1; dibujar(); };
 
 let espera;
 q.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(refrescar, 150); });
 orden.addEventListener('input', refrescar);
 
+// Actualiza el menú de orden
 const pintarOrdenMenu = () => {
   const k = orden.value, etiqueta = BIB.orden.find(([v]) => v === k)[1];
   ordenbtn.textContent = `${etiqueta} ${ordenDir === 'asc' ? '↑' : '↓'}`;
@@ -28,7 +29,6 @@ document.addEventListener('click', ev => { if (!ordenmenu.hidden && !ev.target.c
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') ordenmenu.hidden = true; });
 pintarOrdenMenu();
 
-// Cambiar de página no sube la pantalla
 ant.addEventListener('click', () => { pagina--; dibujar(); });
 sig.addEventListener('click', () => { pagina++; dibujar(); });
 infopag.addEventListener('click', e => {
@@ -36,12 +36,12 @@ infopag.addEventListener('click', e => {
   if (!b) return;
   pagina = +b.dataset.p;
   dibujar();
-  infopag.querySelector('.on')?.focus({ preventScroll: true }); // dibujar() rehace los botones: se devuelve el foco
+  infopag.querySelector('.on')?.focus({ preventScroll: true });
 });
 
 limpiar.addEventListener('click', () => { limpiarFiltros(); cerrar(); refrescar(); });
 
-const busqueda = new URLSearchParams(location.search).get('q'); // ?q= lo usa la revisión del hub
+const busqueda = new URLSearchParams(location.search).get('q');
 if (busqueda) q.value = busqueda;
 
 BIB.alIniciar?.();

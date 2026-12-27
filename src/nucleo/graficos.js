@@ -1,15 +1,20 @@
-// Estadísticas: solo lee `items`. BIB.graficos define qué graficar y cómo agrupar.
 const GRAF = BIB.graficos;
 
 const G = { dim: '', medida: 'n', minimo: 2, decada: 'abs' };
+// Atajo para una lista de datos
 const L = x => [].concat(x ?? []);
+// Notas existentes
 const notas = (ms, k) => ms.map(m => m[k]).filter(x => x != null);
+// Promedio
 const media = xs => xs.length ? xs.reduce((a, b) => a + b) / xs.length : null;
+// Formatea un número
 const num = v => v == null ? '–' : String(+v.toFixed(2));
+// Color de un valor
 const color = i => `hsl(${(i * 53 + 20) % 360} 55% 62%)`;
+// Tono según la nota
 const tono = t => `hsl(${(215 + 187 * t) % 360} 62% ${30 + 24 * t}%)`;
 
-// Treemap: áreas proporcionales a `vals` (de mayor a menor), con casillas casi cuadradas
+// Calcula un treemap
 const squarify = (vals, X, Y, W, H) => {
   const tot = vals.reduce((a, b) => a + b, 0), out = [];
   let areas = vals.map(v => v / tot * W * H), x = X, y = Y, w = W, h = H;
@@ -30,6 +35,7 @@ const squarify = (vals, X, Y, W, H) => {
   return out;
 };
 
+// Dibuja todos los gráficos
 function dibujarGraficos() {
   const S = BIB.max, cosas = GRAF.cosas, lista = GRAF.alcance();
   const dims = { ...GRAF.dims(), Década: m => m.anio ? [Math.floor(m.anio / 10) * 10 + 's'] : [] };
@@ -45,7 +51,6 @@ function dibujarGraficos() {
   </div>`;
   if (!lista.length) { graficos.innerHTML = ctrl + vacio(`Todavía no hay ${cosas}. Agrega algunas en Home y vuelve aquí.`); return; }
 
-  // Valores del agrupador por entrada, calculados una vez
   const valsDe = new Map(lista.map(m => [m, dims[G.dim](m)]));
   const por = new Map();
   for (const m of lista) for (const v of new Set(valsDe.get(m))) if (v) agregar(por, v, m);
@@ -56,7 +61,6 @@ function dibujarGraficos() {
   const todas = n => notas(lista, n);
   const pubTodas = todas('comb'), miaTodas = todas('mia');
 
-  // cifras
   const anios = lista.map(m => m.anio).filter(Boolean);
   const kpi = (t, v, s) => `<div class="kpi"><small>${t}</small><b>${v}</b><span>${s}</span></div>`;
   const kpis = `<div class="kpis">${[
@@ -69,7 +73,6 @@ function dibujarGraficos() {
     kpi('Años', anios.length ? `${anios.reduce((a, b) => Math.min(a, b))}–${anios.reduce((a, b) => Math.max(a, b))}` : '–', `${anios.length} con año`)
   ].join('')}</div>`;
 
-  // treemap: tamaño = frecuencia, color = nota pública
   const tm = frec.slice(0, 28), R = tm.length ? squarify(tm.map(f => f.n), 0, 0, 760, 300) : [];
   const pubs = tm.map(f => f.pub).filter(x => x != null), lo0 = Math.min(...pubs), hi0 = Math.max(...pubs);
   const treemap = card('', `Mapa de ${G.dim.toLowerCase()}`, 'El tamaño es cuántas veces aparece; el color, su nota pública promedio.', tm.length ? `
@@ -80,7 +83,6 @@ function dibujarGraficos() {
     }).join('')}</svg>
     <div class="leyenda"><span>nota baja</span><i style="background:linear-gradient(90deg,${[0, .2, .4, .6, .8, 1].map(tono).join(',')})"></i><span>nota alta</span></div>` : vacio('Sin datos para este agrupador.'));
 
-  // ranking
   const base = { n: frec, pub: buenas, mia: mias }[G.medida].slice(0, 12), val = f => G.medida === 'n' ? f.n : f[G.medida];
   const vmin = Math.min(...base.map(val)), vmax = Math.max(...base.map(val));
   const ranking = card('c5', 'Ranking', G.medida === 'n' ? 'Los que más aparecen en tu biblioteca.' : `Con al menos ${G.minimo} entradas. Las barras comparan entre sí, no parten de cero.`,
@@ -89,7 +91,6 @@ function dibujarGraficos() {
       return `<div class="barra" data-tip="${esc(f.v)} · ${f.n} ${cosas} · pública ${num(f.pub)} · mía ${num(f.mia)}"><span>${esc(f.v)}</span><div><i style="--w:${w}%;background:${color(i)};animation-delay:${i * 50}ms"></i></div><b>${G.medida === 'n' ? f.n : num(val(f))}</b><small>${G.medida === 'n' ? num(f.pub) : f.n + ' ' + cosas}</small></div>`;
     }).join('') : vacio(G.medida === 'n' ? 'Sin datos.' : `Nada con ${G.minimo}+ entradas y nota. Baja el mínimo o agrega notas.`)));
 
-  // burbujas: mi nota vs nota pública
   const pts = filas.filter(f => f.n >= G.minimo && f.pub != null && f.mia != null).sort((a, b) => b.n - a.n);
   let burbujas = card('c7', 'Tú vs el público', 'Sobre la diagonal los valoras más que el público; debajo, menos. El tamaño es la cantidad.', vacio(`Necesito al menos 3 valores con nota tuya y pública (mínimo ${G.minimo} entradas cada uno). Pon notas personales o baja el mínimo.`));
   if (pts.length >= 3) {
@@ -98,7 +99,7 @@ function dibujarGraficos() {
     const sx = v => 60 + (v - lx) / (hx - lx) * 680, sy = v => 370 - (v - ly) / (hy - ly) * 350, rad = f => Math.min(28, 5 + Math.sqrt(f.n) * 2.6);
     const ticks = (a, b) => { const t = []; for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + 1e-9; v += step) t.push(+v.toFixed(2)); return t; };
     const d0 = Math.max(lx, ly), d1 = Math.min(hx, hy), puestas = [];
-    const rotulos = pts.slice(0, 14).filter(f => { // solo etiquetas que no tapan a otra
+    const rotulos = pts.slice(0, 14).filter(f => {
       const x = sx(f.pub) + rad(f) + 4, w = Math.min(f.v.length, 16) * 6.4, y = sy(f.mia);
       if (puestas.some(q => x < q.x + q.w && x + w > q.x && Math.abs(y - q.y) < 13)) return false;
       puestas.push({ x, w, y });
@@ -115,7 +116,6 @@ function dibujarGraficos() {
       </svg>`);
   }
 
-  // evolución por década (6 más frecuentes)
   const decs = [...new Set(anios.map(a => Math.floor(a / 10) * 10))].sort((a, b) => a - b), top6 = frec.slice(0, 6).map(f => f.v);
   let decadas = card('c7', 'Evolución por década', 'Cómo se reparten los 6 principales a través del tiempo.', vacio(G.dim === 'Década' ? 'Elige otro agrupador (por ejemplo, Género).' : 'Necesito entradas de al menos 2 décadas.'));
   if (decs.length >= 2 && G.dim !== 'Década') {
@@ -131,7 +131,6 @@ function dibujarGraficos() {
       }).join('')}</svg>`);
   }
 
-  // distribución de notas
   const paso = S / 10, ini = Array.from({ length: 10 }, (_, i) => i * paso);
   const contar = notasDe => ini.map((b, i) => notasDe.filter(v => v >= b && (i === 9 ? v <= S : v < b + paso)).length);
   const cp = contar(pubTodas), cm = contar(miaTodas), usados = ini.map((_, i) => i).filter(i => cp[i] || cm[i]);
@@ -148,7 +147,6 @@ function dibujarGraficos() {
       }).join('')}</svg>`);
   }
 
-  // pares de valores que aparecen juntos
   const T = frec.slice(0, 10).map(f => f.v), cel = 46;
   const mat = T.map(() => T.map(() => 0));
   for (const m of lista) {
@@ -163,7 +161,6 @@ function dibujarGraficos() {
       ${mat.map((r, i) => r.map((c, j) => `<rect data-tip="${esc(T[i])}${i === j ? '' : ' + ' + esc(T[j])} · ${c}" x="${156 + j * cel}" y="${130 + i * cel}" width="${cel - 3}" height="${cel - 3}" rx="5" fill="${i === j ? 'var(--linea)' : 'var(--estrella)'}" fill-opacity="${i === j ? 1 : c ? .12 + .88 * c / fuera : .04}"/>${c ? `<text x="${156 + j * cel + (cel - 3) / 2}" y="${130 + i * cel + 27}" text-anchor="middle"${i === j ? ' fill-opacity=".55"' : ''}>${c}</text>` : ''}`).join('')).join('')}
     </svg>` : vacio('Aquí cada entrada tiene un solo valor, así que no hay pares. Prueba con Género o Etiqueta.'));
 
-  // donde más difieres del público
   const dif = lista.filter(m => m.mia != null && m.comb != null).map(m => ({ m, d: m.mia - m.comb })).sort((a, b) => b.d - a.d);
   const miniDif = ({ m, d }) => `<div data-tip="${esc(m.titulo)} · tú ${num(m.mia)} · público ${num(m.comb)}"><div class="pp">${m.poster ? `<img referrerpolicy="no-referrer" src="${esc(miniatura(m.poster))}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div><b>${esc(m.titulo)}</b><small>tú ${num(m.mia)} · público ${num(m.comb)}</small></div>`;
   const mas = dif.slice(0, 6).filter(x => x.d > 0), menos = dif.slice(-6).reverse().filter(x => x.d < 0);
@@ -174,7 +171,6 @@ function dibujarGraficos() {
   graficos.innerHTML = ctrl + kpis + treemap + ranking + burbujas + decadas + hist + calor + difs;
 }
 
-// Controles delegados: sobreviven a cada redibujado
 graficos.addEventListener('input', ev => {
   const c = ev.target.dataset.c;
   if (c) { G[c] = c === 'minimo' ? +ev.target.value : ev.target.value; dibujarGraficos(); }
@@ -195,14 +191,15 @@ graficos.addEventListener('mousemove', ev => {
 });
 graficos.addEventListener('mouseleave', () => { tip.hidden = true; });
 
-// Home o Gráficos según el # de la dirección
+// Indica si está la vista de gráficos
 const enGraficos = () => location.hash === '#graficos';
+// Cambia de vista
 function ir() {
   const g = enGraficos();
   document.body.classList.toggle('graficos', g);
   home.hidden = g;
   graficos.hidden = !g;
-  for (const a of nav.children) if (a.hash) a.classList.toggle('on', (a.hash === '#graficos') === g); // los enlaces a otras páginas no se marcan
+  for (const a of nav.children) if (a.hash) a.classList.toggle('on', (a.hash === '#graficos') === g);
   tip.hidden = true;
   if (g) dibujarGraficos();
 }

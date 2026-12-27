@@ -1,6 +1,6 @@
-// Cuadrícula, paginación y piezas de tarjeta comunes (foto, estrellas, marco).
 let pagina = 1;
 
+// Texto de la última modificación
 const textoMod = m => {
   if (!m?.mod) return 'sin registro (anterior al control de modificaciones)';
   const d = new Date(m.mod), dias = Math.floor((Date.now() - m.mod) / 864e5);
@@ -8,13 +8,15 @@ const textoMod = m => {
   return `${d.toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' })} (${hace})`;
 };
 
-// Pide la versión chica; si falla usa el link original y, si tampoco carga, se quita
+// Imagen de portada
 const foto = m => {
   if (!m.poster) return '';
   const chica = miniatura(m.poster);
   return `<img referrerpolicy="no-referrer" src="${esc(chica)}"${chica !== m.poster ? ` data-o="${esc(m.poster)}"` : ''} alt="" loading="lazy" decoding="async" onerror="if(this.dataset.o&&!this.dataset.t){this.dataset.t=1;this.src=this.dataset.o}else this.remove()">`;
 };
+// Dibuja la nota en estrellas
 const estrellas = v => `<div class="stars" style="--v:${(v ?? 0) / (BIB.max / 5)}" title="Mi nota: ${v == null ? 'sin nota' : +v.toFixed(2) + ' de ' + BIB.max}">★★★★★</div>`;
+// Tarjeta de un item
 const marco = (u, { atributo = `data-id="${u.id}"`, clase = '', insignia = '', info }) => `
   <article class="card${clase}" ${atributo} tabindex="0">
     <div class="poster"><span>${esc(u.titulo)}</span>${foto(u)}${insignia}
@@ -22,7 +24,7 @@ const marco = (u, { atributo = `data-id="${u.id}"`, clase = '', insignia = '', i
     </div>
   </article>`;
 
-// Primera, última y 2 a cada lado de la actual; "…" donde se salta más de una
+// Botones de paginación
 const numerosPagina = (p, n) => {
   const ver = new Set([1, n]);
   for (let i = p - 2; i <= p + 2; i++) if (i >= 1 && i <= n) ver.add(i);
@@ -35,6 +37,7 @@ const numerosPagina = (p, n) => {
   return sal;
 };
 
+// Muestra la página actual
 function dibujar() {
   const vis = aplicarFiltros();
   const paginas = Math.max(1, Math.ceil(vis.length / BIB.porPagina));

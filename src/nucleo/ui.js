@@ -1,20 +1,23 @@
-// Arma la página (encabezado, filtros, cuadrícula, formulario) a partir de BIB.
 
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+// Escapa HTML
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESCAPES[c]);
 
+// Inserta HTML en la página
 const agregar = (mapa, k, v) => { const l = mapa.get(k); l ? l.push(v) : mapa.set(k, [v]); };
 
-// Cada orden aparece una vez; al repetirlo se invierte. "Modificado" existe en todas: lo nunca guardado cuenta como más antiguo.
 BIB.orden = [...new Map([...BIB.orden, ['mod', 'Modificado']].map(([k, t]) => [k, t.replace(/\s*\(A a Z\)$/, '')])).entries()];
-const ordenPorTexto = k => !!BIB.ordenTexto?.[k]; // los de texto parten de A a Z; los demás, de mayor a menor
+// Indica si se ordena por texto
+const ordenPorTexto = k => !!BIB.ordenTexto?.[k];
+// Dirección inicial del orden
 const dirInicial = k => ordenPorTexto(k) ? 'asc' : 'desc';
+// Texto de ayuda del orden
 const pistaOrden = (k, d) => ordenPorTexto(k) ? (d === 'asc' ? 'A → Z' : 'Z → A')
   : ['id', 'rel', 'mod'].includes(k) ? (d === 'desc' ? 'más nuevo primero' : 'más antiguo primero') : (d === 'desc' ? 'mayor a menor' : 'menor a mayor');
 let ordenDir = dirInicial(BIB.orden[0][0]);
 
-// "15 July 2026" -> 20260715; si falta mes o día cuenta 0; sin año, null
 const MESES_ORDEN = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], MESES_ORDEN_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+// Convierte una fecha a número
 const fechaOrden = (txt, anio) => {
   const t = String(txt ?? '').toLowerCase(), a = +t.match(/\d{4}/)?.[0] || anio || null;
   if (!a) return null;
@@ -28,6 +31,7 @@ document.title = BIB.nombre;
 document.documentElement.style.setProperty('--cols', BIB.tema.columnas);
 document.documentElement.style.setProperty('--aspecto', BIB.tema.aspecto);
 
+// HTML de un campo del formulario
 const campoHtml = c => {
   if (c.tipo === 'check') return `<label class="${c.ancho ? 'ancho ' : ''}chk"><input type="checkbox" name="${c.n}"> ${c.et}</label>`;
   if (c.tipo === 'casillas') return `<fieldset class="ancho casillas"><legend>${c.et}</legend><input name="${c.n}" hidden>${c.opciones.map(o => `<label><input type="checkbox" data-para="${c.n}" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</fieldset>`;

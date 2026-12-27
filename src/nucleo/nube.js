@@ -1,4 +1,3 @@
-// Sincroniza cada librería con Supabase: gana la versión con la fecha (t) más nueva.
 (() => {
   const LIBS = [['anime', 'anime'], ['peliculas', 'cine'], ['albumes', 'musica'], ['juegos', 'juegos'], ['libros', 'libros'], ['sakuga', 'sakuga'], ['artistas', 'artistas']];
   if (!NUBE_URL || !NUBE_KEY) return;
@@ -32,8 +31,6 @@
       const archivo = `datos/datos-${nombre}.js`;
       const tRemoto = remoto.get(clave) ?? 0;
       let tLocal = +localStorage.getItem(clave + '_t') || 0;
-      // La copia del repositorio también cuenta como versión local
-      // Solo los primeros bytes: ahí está la fecha, no hace falta bajar todo el archivo
       const texto = await (await fetch(archivo, { headers: { Range: 'bytes=0-200' } })).text();
       const tArchivo = +(texto.match(/"t":(\d+)/)?.[1] ?? 0);
       if (tRemoto > Math.max(tLocal, tArchivo)) {
@@ -49,11 +46,9 @@
     if (bajado && !document.querySelector('dialog[open]')) location.reload();
   };
 
-  // Las sincronizaciones van en fila para no pisarse
   let cola = Promise.resolve();
   window.nube = () => cola = cola.then(sincronizar).catch(e => console.warn('Nube:', e.message));
 
-  // Sin sesión no se usa la app: el diálogo tapa todo y no se puede cerrar
   if (!localStorage.getItem('nube_sesion')) {
     document.body.insertAdjacentHTML('beforeend', `<style>
 #dNube{width:min(380px,calc(100vw - 32px));padding:36px 28px 28px;border:1px solid #2c3d43;border-radius:14px;background:linear-gradient(180deg,#18252a,#142126);color:#ece6d8;font:15px/1.4 system-ui,sans-serif;text-align:center;color-scheme:dark}
@@ -95,7 +90,6 @@
     return;
   }
 
-  // En la portada: sincronizar y salir (salir borra los datos de este dispositivo)
   const cab = document.querySelector('header.cab');
   if (cab && document.querySelector('#tarjetas')) {
     cab.insertAdjacentHTML('beforeend', '<button class="boton" id="bSync" type="button">Sincronizar</button> <button class="boton" id="bSalir" type="button">Cerrar sesión</button>');

@@ -1,14 +1,14 @@
-// Tiras de 3 cuadros por clip (canvas) y visor del clip. Se engancha a nucleo/ con los ganchos de BIB.
 
 const FR = [0.1, 0.5, 0.9];
 const cache = new Map();
 
+// Ajusta la imagen al cuadro
 const cubrir = (cv, fuente, w, h) => {
   const k = Math.max(cv.width / w, cv.height / h);
   cv.getContext('2d').drawImage(fuente, (cv.width - w * k) / 2, (cv.height - h * k) / 2, w * k, h * k);
 };
 
-// Un <video> oculto salta a 3 momentos; dibujarlo en un canvas de otro sitio está permitido (solo no se puede leer de vuelta)
+// Obtiene un cuadro del video
 const desdeVideo = (url, poner) => new Promise((ok, mal) => {
   const v = document.createElement('video');
   let i = 0;
@@ -22,6 +22,7 @@ const desdeVideo = (url, poner) => new Promise((ok, mal) => {
   v.src = url;
 });
 
+// Crea las miniaturas de un clip
 async function hacerTira(tira) {
   const url = tira.dataset.src, cvs = [...tira.querySelectorAll('canvas')], hecho = cache.get(url);
   if (hecho) { hecho.forEach((c, i) => cvs[i].getContext('2d').drawImage(c, 0, 0)); return tira.classList.add('lista'); }
@@ -31,9 +32,9 @@ async function hacerTira(tira) {
   catch { tira.classList.add('fallo'); }
 }
 
-// Cola: 3 tiras a la vez; las que ya salieron de pantalla se saltan
 const cola = [];
 let activas = 0;
+// Procesa la cola de miniaturas
 function siguiente() {
   while (activas < 3 && cola.length) {
     const t = cola.shift();
@@ -44,12 +45,15 @@ function siguiente() {
 }
 
 let animes = [];
-const general = new Map(); // id de anime -> título de su serie (como la vista Series de anime)
+const general = new Map();
+// Normaliza un nombre
 const nm = x => String(x ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
+// Tipo de obra
 const medioDe = f => ['Manga', 'Light Novel', 'Novel', 'One Shot', 'One-Shot'].includes(f) ? 'Manga' : 'Anime';
+// Fecha para ordenar
 const fechaDe = m => Date.parse(m.inicio) || (m.anio ? Date.UTC(m.anio, 0) : Infinity);
 
-// Series: entradas unidas por Sequel/Prequel; su nombre es el campo "serie" de alguna o la primera temporada
+// Agrupa los clips
 function agrupar() {
   general.clear();
   const porTitulo = new Map();
@@ -69,6 +73,7 @@ function agrupar() {
   }
 }
 
+// Lee la librería de anime
 async function cargarAnimes() {
   animes = await leerLibreria('datos/datos-anime.js', 'anime');
   agrupar();
@@ -77,8 +82,6 @@ async function cargarAnimes() {
   document.getElementById('animes').innerHTML = opciones(animes.map(a => a.titulo));
 }
 
-// Entrada de tu biblioteca con ese nombre -> { temporada: su título, serie: la serie completa } o null.
-// Con season (S2, S3...) se sigue la cadena de secuelas: "my hero academia" + S2 = "Boku no Hero Academia 2".
 BIB.buscarObra = (n, season = 1, explicita = true) => {
   const ks = [nm(n), nm(n.replace(/\s+series$/i, ''))];
   let a = animes.find(x => [x.titulo, x.ingles, x.nativo, ...[].concat(x.sinonimos ?? [])].some(t => t && ks.includes(nm(t))));
@@ -88,18 +91,21 @@ BIB.buscarObra = (n, season = 1, explicita = true) => {
     a = animes.find(x => nm(x.titulo) === nm(r.titulo));
   }
   if (!a) return null;
-  // Si el paste no dice la season y esta tiene secuela en tu biblioteca, no se adivina: queda solo la Obra
   const sigue = a.relaciones?.some(r => r.tipo === 'Sequel' && (!r.formato || r.formato === 'TV') && animes.some(x => nm(x.titulo) === nm(r.titulo)));
   return { temporada: !explicita && sigue ? '' : a.titulo, serie: general.get(a.id) ?? a.titulo };
 };
 
 let idClip = null;
+// Ordena el ranking
 const rankear = v => {
   for (const b of crank.children) { const n = +b.dataset.n; b.classList.toggle('on', v != null && v >= n); b.classList.toggle('media', v != null && v === n - 0.5); }
   cnota.textContent = v == null ? '' : v;
 };
+// Etiqueta clicable
 const chip = (t, extra = '', clase = '') => `<span class="chip ${clase}"><button type="button" class="tg" data-q="${esc(t)}" title="Buscar «${esc(t)}» en tus clips">${esc(t)}</button>${extra}</span>`;
+// Bloque de la ficha
 const grupo = (tit, chips) => chips.length ? `<h4>${tit}</h4><div class="chips">${chips.join('')}</div>` : '';
+// Abre un clip
 function abrirClip(id) {
   const m = items.find(x => x.id === id);
   idClip = id;
@@ -122,7 +128,6 @@ function abrirClip(id) {
 }
 
 Object.assign(BIB, {
-  // Season solo aparece con una Obra elegida; si esta cambia, la season elegida se limpia
   alBotones: () => {
     if (!estado.serie || !items.some(m => m.serie === estado.serie && m.temporada === estado.temporada)) estado.temporada = '';
     ftemporada.hidden = !estado.serie;
@@ -133,11 +138,10 @@ Object.assign(BIB, {
     new MutationObserver(() => grid.querySelectorAll('.tira:not([data-hecho])').forEach(t => { t.dataset.hecho = 1; t.dataset.src && cola.push(t); siguiente(); }))
       .observe(grid, { childList: true });
 
-    // Clic en la mitad izquierda de una estrella = media estrella (4.5), en la derecha = entera; repetirlo la quita
     crank.addEventListener('click', ev => {
       const b = ev.target.closest('[data-n]');
       if (!b) return;
-      const r = b.getBoundingClientRect(), mitad = ev.shiftKey || (ev.detail > 0 && ev.clientX - r.left < r.width / 2); // con teclado (Enter) cuenta entera
+      const r = b.getBoundingClientRect(), mitad = ev.shiftKey || (ev.detail > 0 && ev.clientX - r.left < r.width / 2);
       const o = db.find(x => x.id === idClip), n = +b.dataset.n - (mitad ? 0.5 : 0);
       o.mia = o.mia === n ? null : n;
       datosCambiaron();
@@ -150,7 +154,7 @@ Object.assign(BIB, {
     });
     ceditar.addEventListener('click', () => { dclip.close(); abrirEditor(idClip); });
     ccerrar.addEventListener('click', () => dclip.close());
-    dclip.addEventListener('close', () => { cpantalla.innerHTML = ''; }); // corta el video
+    dclip.addEventListener('close', () => { cpantalla.innerHTML = ''; });
     cerrarFuera(dclip);
   }
 });

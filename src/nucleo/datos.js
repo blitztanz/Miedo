@@ -1,7 +1,4 @@
-// Única fuente de verdad: localStorage, archivo, importar y exportar.
-// Los elementos con id (q, grid, fgenero...) se usan como variables globales.
 const CLAVE = BIB.clave;
-// Se usa el archivo de datos salvo que localStorage tenga algo más nuevo
 const enArchivo = typeof DATOS !== 'undefined' ? DATOS : null;
 const tLocal = +localStorage.getItem(CLAVE + '_t') || 0;
 const db = enArchivo && enArchivo.t >= tLocal ? enArchivo.items : JSON.parse(localStorage.getItem(CLAVE) || '[]');
@@ -11,8 +8,10 @@ let items = [];
 
 const miniatura = BIB.miniatura ?? (u => u);
 
+// Separador de un campo lista
 const sepLista = c => typeof c?.lista === 'object' ? c.lista : { split: ',', join: ', ' };
 
+// Deja los campos con el tipo correcto
 function normalizar() {
   for (const m of db) {
     for (const c of BIB.campos) {
@@ -23,17 +22,19 @@ function normalizar() {
   }
 }
 
+// Recalcula los valores derivados
 function recalcular() {
   items = db.map(m => ({ ...m, rel: fechaOrden(BIB.fechaDe ? BIB.fechaDe(m) : m.estreno, m.anio), ...BIB.derivar(m) }));
   BIB.recalcular?.();
 }
 
+// Guarda en localStorage
 const guardarLocal = () => {
   localStorage.setItem(CLAVE, JSON.stringify(db));
   localStorage.setItem(CLAVE + '_t', tiempo);
 };
 
-// Llamar solo cuando cambian los datos
+// Guarda y redibuja tras un cambio
 function datosCambiaron(guardar = true) {
   normalizar();
   if (guardar) { tiempo = Date.now(); guardarLocal(); }
@@ -42,7 +43,6 @@ function datosCambiaron(guardar = true) {
   dibujar();
   if (enGraficos()) dibujarGraficos();
   if (guardar) { guardarArchivo(); window.nube?.(); }
-  // al abrir, la copia local se guarda en tiempo libre y sin pisar lo que otra pestaña haya guardado
   else (window.requestIdleCallback || setTimeout)(() => { if ((+localStorage.getItem(CLAVE + '_t') || 0) <= tiempo) guardarLocal(); });
 }
 

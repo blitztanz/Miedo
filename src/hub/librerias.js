@@ -1,7 +1,5 @@
-// Para sumar una librería, agrega un bloque a LIBRERIAS.
-// clave = BIB.clave de su config.js · archivo = su datos-*.js · max = escala de la nota personal · color = acento de su tarjeta
-// revisar = datos que deben estar completos, como [campo, etiqueta, valor]; lo que no aparece (etiquetas, notas, fechas...) no cuenta como faltante.
-const pos = v => (v > 0 ? v : null); // 0 episodios, 0 minutos... cuentan como vacío
+// Valida un número positivo
+const pos = v => (v > 0 ? v : null);
 const MANGA = ['Manga', 'Light Novel', 'Novel', 'One Shot', 'One-Shot'];
 const EN_CURSO = ['Releasing', 'Not Yet Released'];
 const CREADOR = ['Original Creator', 'Original Story', 'Story', 'Art', 'Story & Art'];
@@ -13,13 +11,13 @@ const LIBRERIAS = [
     unidad: ['entrada', 'entradas'], icono: '桜', color: '#e8788a', aspecto: '2/3',
     revisar: m => {
       const manga = MANGA.includes(m.formato);
-      const sinTotal = EN_CURSO.includes(m.estado); // en emisión no se exige el total
+      const sinTotal = EN_CURSO.includes(m.estado);
       const quien = (m.staff || []).filter(s => (manga ? CREADOR : ['Director']).includes(s.rol));
       return [
         ['formato', 'Formato', m.formato], ['estado', 'Estado de emisión', m.estado], ['inicio', 'Inicio', m.inicio],
         ['generos', 'Géneros', m.generos], ['poster', 'Portada', m.poster],
         ['al', 'Nota AniList', m.al], ['mal', 'Nota MAL', m.mal], ['lista', 'Mi estado', m.lista],
-        ['mia', 'Mi nota', m.lista === 'Planeado' ? 'planeado' : m.mia], // lo planeado aún no se califica
+        ['mia', 'Mi nota', m.lista === 'Planeado' ? 'planeado' : m.mia],
         ['quien', manga ? 'Creador' : 'Director', quien],
         ...(manga ? [['capitulos', 'Capítulos', sinTotal ? 'en emisión' : pos(m.capitulos)]]
           : [['temporada', 'Temporada', m.temporada], ['episodios', 'Episodios', sinTotal ? 'en emisión' : pos(m.episodios)], ['duracion', 'Duración', pos(m.duracion)], ['estudios', 'Estudios', m.estudios]])
@@ -63,7 +61,7 @@ const LIBRERIAS = [
     revisar: m => [
       ['autor', 'Autor', m.autor], ['publicado', 'Año de publicación', m.publicado], ['estado', 'Mi estado', m.estado], ['generos', 'Géneros', m.generos],
       ['ritmo', 'Ritmo', m.ritmo], ['poster', 'Portada', m.poster], ['sg', 'Nota StoryGraph', m.sg], ['gr', 'Nota Goodreads', m.gr],
-      ['mia', 'Mi nota', m.estado === 'Leído' ? m.mia : 'aún sin leer'] // solo lo leído se califica
+      ['mia', 'Mi nota', m.estado === 'Leído' ? m.mia : 'aún sin leer']
     ]
   },
   {

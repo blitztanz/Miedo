@@ -1,24 +1,27 @@
-// Copia automática de los datos en un archivo junto al html (File System Access API: Chrome/Edge).
 const NOMBRE_ARCHIVO = BIB.archivo;
 const llave = 'permiso:' + location.pathname.replace(/[^/]*$/, '');
 let manejador = null;
 
+// Abre IndexedDB
 const bd = () => new Promise((ok, mal) => {
   const r = indexedDB.open('mi-biblioteca-carpeta');
   r.onupgradeneeded = () => r.result.createObjectStore('h');
   r.onsuccess = () => ok(r.result);
   r.onerror = () => mal(r.error);
 });
+// Recupera la carpeta elegida
 const leerManejador = async () => {
   const t = (await bd()).transaction('h');
   return new Promise(ok => { const r = t.objectStore('h').get(llave); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); });
 };
+// Recuerda la carpeta elegida
 const guardarManejador = async h => {
   const t = (await bd()).transaction('h', 'readwrite');
   t.objectStore('h').put(h, llave);
   return new Promise(ok => { t.oncomplete = ok; });
 };
 
+// Actualiza el botón de guardado
 function pintarArchivo() {
   guardado.textContent = !manejador ? 'Guardar en archivo' : pendiente ? 'Permitir guardado' : 'Archivo al día ✓';
   guardado.title = !manejador ? 'Elige una vez la carpeta de mi-biblioteca y tus datos se guardarán solos ahí'
@@ -26,13 +29,13 @@ function pintarArchivo() {
   guardado.classList.toggle('alerta', !manejador || pendiente);
 }
 
-// `pedir` solo funciona justo después de un clic o una tecla
+// Pide permiso de escritura
 const permiso = async pedir => {
   const o = { mode: 'readwrite' };
   return await manejador.queryPermission(o) === 'granted' || (pedir && await manejador.requestPermission(o) === 'granted');
 };
 
-// Reescribe el archivo; si falla, queda pendiente hasta el próximo cambio
+// Escribe los datos en su archivo
 async function guardarArchivo(pedir = true) {
   if (!manejador) return;
   try {
@@ -59,7 +62,7 @@ guardado.addEventListener('click', async () => {
 });
 
 (async () => {
-  if (!window.showDirectoryPicker) { guardado.hidden = true; return; } // Firefox/Safari: solo queda localStorage
+  if (!window.showDirectoryPicker) { guardado.hidden = true; return; }
   try { const m = await leerManejador(); manejador ||= m; if (manejador && pendiente) await guardarArchivo(false); } catch (e) { }
   pintarArchivo();
 })();

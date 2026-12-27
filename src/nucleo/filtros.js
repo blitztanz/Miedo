@@ -1,6 +1,3 @@
-// Estado de los filtros (BIB.filtros), resultados y conteos; los paneles viven en selectores.js.
-// modo: unico | multi (la entrada debe tener TODOS) | anio | bool (un clic, sin panel).
-// n: cuántos valores del campo cuentan. cant: el panel parte ordenado por cantidad.
 const cfg = Object.fromEntries(BIB.filtros.map(f => [f.k, { boton: document.getElementById(f.id), modo: f.modo, n: f.n, cant: f.cant }]));
 const claves = Object.keys(cfg);
 const estado = Object.fromEntries(claves.map(k => [k, cfg[k].modo === 'multi' ? new Set() : cfg[k].modo === 'bool' ? false : '']));
@@ -8,12 +5,17 @@ Object.assign(estado, BIB.estadoExtra?.());
 const valoresDe = {};
 
 const colador = new Intl.Collator().compare;
+// Clave para ordenar texto
 const claveOrden = v => v.match(/\[(.+)\]/)?.[1] ?? v;
+// Indica si usa alfabeto latino
 const esLatino = v => !/[^\u0000-\u024F]/.test(v.replace(/\s*\[.*\]/, ''));
+// Ordena las opciones de un filtro
 const ordenarValores = vs => vs.map(v => ({ v, lat: esLatino(v), k: claveOrden(v) })).sort((a, b) => b.lat - a.lat || colador(a.k, b.k)).map(x => x.v);
 
+// Valores de un item para un filtro
 const valoresDeEntrada = (m, k) => { const v = m[k], n = cfg[k].n; return Array.isArray(v) ? (v.length > n ? v.slice(0, n) : v) : [v]; };
 
+// Crea los filtros
 function construirFiltros() {
   for (const k of claves) {
     if (cfg[k].modo === 'anio') { valoresDe[k] = [...new Set(items.map(m => m[k]).filter(Boolean))].sort((a, b) => a - b); continue; }
@@ -26,6 +28,7 @@ function construirFiltros() {
   actualizarBotones();
 }
 
+// Actualiza los botones de filtro
 function actualizarBotones() {
   BIB.alBotones?.();
   for (const [k, c] of Object.entries(cfg)) {
@@ -37,8 +40,10 @@ function actualizarBotones() {
   }
 }
 
+// Indica si hay filtros activos
 const hayFiltros = () => !!q.value || !!BIB.hayExtra?.() || claves.some(k => estado[k] instanceof Set ? estado[k].size : estado[k]);
 
+// Quita los filtros
 function limpiarFiltros() {
   q.value = '';
   for (const k of claves) estado[k] instanceof Set ? estado[k].clear() : (estado[k] = cfg[k].modo === 'bool' ? false : '');
@@ -46,6 +51,7 @@ function limpiarFiltros() {
   actualizarBotones();
 }
 
+// Condición de un filtro
 function regla(k) {
   const e = estado[k];
   if (cfg[k].modo === 'anio') {
@@ -63,20 +69,21 @@ function regla(k) {
   return e ? m => valoresDeEntrada(m, k).includes(e) : null;
 }
 
-// Entradas que cumplen búsqueda y filtros; `excluir` ignora filtros (para contar sus opciones)
+// Items que cumplen los filtros
 function filtrar(...excluir) {
   const txt = q.value.toLowerCase(), condicion = BIB.condicion;
   const reglas = claves.filter(k => !excluir.includes(k)).map(regla).filter(Boolean);
   return items.filter(m => (!txt || m.texto.includes(txt)) && (!condicion || condicion(m, excluir)) && reglas.every(r => r(m)));
 }
 
+// Cuenta items por opción
 function conteos(k) {
   const c = new Map();
-  // En multi se cuenta con lo elegido incluido: cada opción muestra cuántas quedarían al sumarla
   for (const m of cfg[k].modo === 'multi' ? filtrar() : filtrar(k)) for (const v of new Set(valoresDeEntrada(m, k))) c.set(v, (c.get(v) || 0) + 1);
   return c;
 }
 
+// Filtra y redibuja
 function aplicarFiltros() {
   const vis = filtrar();
   const k = orden.value, asc = ordenDir === 'asc', dir = asc ? 1 : -1;
@@ -86,7 +93,7 @@ function aplicarFiltros() {
     const r = lista.map(m => ({ m, t: txt(m) })).sort((a, b) => colador(a.t, b.t)).map(x => x.m);
     return asc ? r : r.reverse();
   }
-  const v = m => m[k] ?? (k === 'mod' ? 0 : null); // sin modificación = la más antigua; sin valor, siempre al final
+  const v = m => m[k] ?? (k === 'mod' ? 0 : null);
   return lista.sort((a, b) => {
     const x = v(a), y = v(b);
     if (x == null || y == null) return (x == null) - (y == null);

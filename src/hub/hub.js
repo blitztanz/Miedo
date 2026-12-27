@@ -1,10 +1,9 @@
-// Una tarjeta por librería con previsualización (portadas, cantidad, nota media, datos por completar).
 
+// Calcula cifras de una librería
 function resumir(lib, items) {
   const notas = items.map(m => m.mia).filter(n => typeof n === 'number' && n > 0);
   const media = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null;
   const conPoster = items.filter(m => m.poster);
-  // Vitrina: las mejor puestas por ti; a igual nota, las más recientes
   const top = [...conPoster].sort((a, b) => (b.mia || 0) - (a.mia || 0) || (b.id || 0) - (a.id || 0)).slice(0, 5);
   const ultimo = [...items].sort((a, b) => (b.id || 0) - (a.id || 0))[0];
   const ign = leerIgnorados();
@@ -12,6 +11,7 @@ function resumir(lib, items) {
   return { n: items.length, media, top, ultimo, falta };
 }
 
+// Arma la tarjeta de la portada
 function tarjeta(lib, r) {
   const portadas = Array.from({ length: 5 }, (_, i) => r.top[i]
     ? `<div class="port"><img src="${esc(chica(r.top[i].poster))}" alt="${esc(tituloDe(r.top[i]))}" loading="lazy" onerror="this.parentNode.classList.add('vacio');this.remove()"></div>`

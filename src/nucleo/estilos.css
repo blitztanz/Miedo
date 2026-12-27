@@ -13,11 +13,9 @@ button{cursor:pointer}
 button.principal{background:var(--estrella);color:#1b1408;border-color:var(--estrella);font-weight:600}
 :focus-visible{outline:2px solid var(--estrella);outline-offset:2px}
 
-/* Filtros */
 #filtros{padding:12px 20px;display:flex;flex-wrap:nowrap;gap:8px;align-items:center;border-bottom:1px solid var(--linea)}
 #filtros input,#filtros select,#filtros .filtro{flex:1 1 0;min-width:0;text-overflow:ellipsis}
 #q{flex-grow:2}
-/* Más filtros */
 .masbox{position:relative;flex:0 0 auto}
 #masbtn{text-align:left;white-space:nowrap}
 #filtros:has(#masbtn) #q{flex:.8 1 0}
@@ -30,7 +28,6 @@ button.principal{background:var(--estrella);color:#1b1408;border-color:var(--est
 #limpiar{flex:none}
 #cuenta{flex:none;min-width:8ch;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--apagado)}
 
-/* Cuadrícula y paginación */
 #grid{padding:20px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:18px}
 #pager{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;padding:4px 20px 32px;color:var(--apagado)}
 #pager[hidden]{display:none}
@@ -43,7 +40,6 @@ button:disabled{opacity:.4;cursor:default}
 @media(max-width:1000px){#filtros{flex-wrap:wrap}#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* Tarjetas */
 .card{cursor:pointer}
 .poster{position:relative;aspect-ratio:var(--aspecto);background:var(--panel);border:1px solid var(--linea);border-radius:4px;overflow:hidden;display:grid;place-items:center;padding:10px;text-align:center;font-family:Newsreader,Georgia,serif;color:var(--apagado);transition:transform .2s;will-change:transform}
 .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -56,12 +52,10 @@ button:disabled{opacity:.4;cursor:default}
 .notas{display:flex;justify-content:space-between;gap:6px;margin-top:6px;font-size:13px}
 @media(prefers-reduced-motion:reduce){.poster,.info{transition:none}}
 
-/* Estrellas: capa dorada recortada por ancho (más barato que background-clip:text) */
 .stars{position:relative;display:inline-block;align-self:flex-start;font-size:17px;letter-spacing:1px;color:#ffffff40}
 .stars::before{content:"★★★★★";position:absolute;left:0;top:0;width:calc(var(--v)/5*100%);overflow:hidden;white-space:nowrap;color:var(--estrella)}
 .vacio{grid-column:1/-1;color:var(--apagado);text-align:center;padding:60px 0}
 
-/* Formulario */
 dialog{background:var(--tinta);color:var(--papel);border:1px solid var(--linea);border-radius:10px;width:min(680px,94vw);padding:20px;max-height:92vh}
 dialog::backdrop{background:#000a}
 form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
@@ -72,7 +66,6 @@ label input,label textarea{color:var(--papel)}
 #pegar{width:100%;height:90px;margin-bottom:12px}
 @media(max-width:560px){form{grid-template-columns:1fr}}
 
-/* Botones de filtro y panel flotante */
 .filtro{text-align:left;white-space:nowrap;overflow:hidden}
 .filtro::after{content:" ▾";opacity:.6}
 .filtro.activo{border-color:var(--estrella);color:var(--estrella)}
@@ -99,7 +92,6 @@ label input,label textarea{color:var(--papel)}
 .mas{margin:6px 0;color:var(--apagado);font-size:13px}
 #guardado.alerta{border-color:var(--estrella);color:var(--estrella)}
 
-/* Navegación y gráficos */
 #nav{display:flex;gap:4px;margin-right:auto}
 #nav a{padding:6px 16px;border-radius:999px;color:var(--apagado);text-decoration:none;font-weight:600;border:1px solid transparent}
 #nav a:hover{color:var(--papel)}
@@ -152,16 +144,13 @@ body.graficos #vistas{display:none}
 @keyframes aparece{from{opacity:0;transform:scale(.97)}}
 .sec{margin:14px 0 6px;font-size:13px;color:var(--apagado)}
 
-/* Casilla del formulario */
 .chk{display:flex;align-items:center;gap:8px;color:var(--papel)}
 .chk input{width:auto;padding:0}
 
-/* Nota combinada del formulario */
 #combinada{grid-column:1/-1;margin:0;color:var(--apagado);font-size:14px}
 #combinada b{color:var(--estrella);font-size:18px}
 #combinada small{color:var(--apagado)}
 
-/* Dato de tarjeta que no se parte ("Spring 2016") */
 .nb{white-space:nowrap}
 
 .casillas{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;margin:0}

@@ -1,9 +1,9 @@
-// Panel flotante de cada filtro: lista con buscador, chips y cuadrícula de años.
 const panel = document.querySelector('#panel');
 const MAX = 80;
 let abierto = null, decadaVista = null, ultimoAbierto = null;
-let cuentas = null; // conteos del filtro abierto; no se recalculan por letra del buscador
+let cuentas = null;
 
+// Abre un selector
 function abrir(k) {
   if (k !== ultimoAbierto) decadaVista = null;
   ultimoAbierto = k;
@@ -20,18 +20,23 @@ function abrir(k) {
   pintar();
 }
 
+// Cierra un selector
 function cerrar() { abierto = null; panel.hidden = true; }
+// Muestra el orden elegido
 const pintarOrden = () => { porden.textContent = cfg[abierto].cant ? 'Por cantidad' : 'A a Z'; };
+// Actualiza el selector
 const pintar = () => cfg[abierto].modo === 'anio' ? pintarAnios() : pintarLista();
 
+// HTML de una opción
 const opcion = (attr, valor, texto, n, on, extra = '') =>
   `<button type="button" class="op${on ? ' on' : ''}${extra}" data-${attr}="${esc(valor)}"${n || on ? '' : ' disabled'}>${esc(texto)} <small>${n}</small></button>`;
 
+// Muestra las opciones
 function pintarLista() {
   const k = abierto, sel = estado[k], multi = sel instanceof Set;
   const c = cuentas ??= conteos(k), txt = pbusca.value.toLowerCase();
   const vs = valoresDe[k].filter(v => (!txt || v.toLowerCase().includes(txt)) && (c.get(v) || (multi ? sel.has(v) : sel === v)));
-  if (cfg[k].cant) vs.sort((a, b) => (c.get(b) || 0) - (c.get(a) || 0)); // sort estable: a igual cantidad queda A a Z
+  if (cfg[k].cant) vs.sort((a, b) => (c.get(b) || 0) - (c.get(a) || 0));
   const scroll = plista.scrollTop;
   plista.innerHTML = vs.slice(0, MAX).map(v => opcion('v', v, v, c.get(v) || 0, multi ? sel.has(v) : sel === v)).join('')
     + (vs.length > MAX ? `<p class="mas">+${vs.length - MAX} más: sigue escribiendo para acotar</p>` : '')
@@ -39,6 +44,7 @@ function pintarLista() {
   plista.scrollTop = scroll;
 }
 
+// Muestra el filtro de años
 function pintarAnios() {
   const k = abierto;
   const c = new Map();
@@ -52,6 +58,7 @@ function pintarAnios() {
     + (BIB.anioExtra?.() ?? '');
 }
 
+// Aplica la selección
 function aplicar() { cuentas = null; actualizarBotones(); refrescar(); if (abierto) pintar(); }
 
 panel.addEventListener('click', ev => {
@@ -79,7 +86,6 @@ for (const k of claves) cfg[k].boton.addEventListener('click', () => {
   if (cfg[k].modo === 'bool') { cerrar(); estado[k] = !estado[k]; return aplicar(); }
   abierto === k ? cerrar() : abrir(k);
 });
-// composedPath: el botón clicado puede haberse redibujado ya
 document.addEventListener('click', ev => { if (abierto && !ev.composedPath().includes(panel) && !ev.target.closest('.filtro')) cerrar(); });
 document.addEventListener('keydown', ev => ev.key === 'Escape' && abierto && cerrar());
 
